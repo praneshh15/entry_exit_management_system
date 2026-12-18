@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FileNest – Personal Cloud Document &amp; Data Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* FileNest – Purple, Lavender & White theme */
+:root {
+  --purple: #8B5CF6; --purple-600: #7C3AED; --purple-700: #6D28D9;
+  --lavender: #C4B5FD; --lavender-soft: #EDE9FE; --bg: #FAF9FF; --white: #FFFFFF;
+  --text: #29243A; --text-2: #827A94;
+  --border: #E9E4F7; --border-strong: #D9D0F5;
+  --ok: #16A34A; --warn: #D97706; --danger: #DC2626;
+  --shadow-sm: 0 1px 2px rgba(41, 36, 58, .05), 0 2px 8px rgba(139, 92, 246, .06);
+  --shadow-md: 0 8px 28px rgba(139, 92, 246, .13);
+  --r-sm: 10px; --r-md: 14px; --r-lg: 18px;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --sidebar-w: 264px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-height: 100vh; font: 15px/1.55 var(--font); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+body.modal-open { overflow: hidden; }
+[hidden] { display: none !important; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); letter-spacing: -.02em; color: var(--text); }
+h1 { font-size: clamp(1.5rem, 2.6vw, 1.95rem); font-weight: 800; }
+h2 { font-size: 1.1rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+p { margin: 0; }
+code { font: .86em ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--purple-700); background: var(--lavender-soft); padding: .1em .4em; border-radius: 6px; word-break: break-all; }
+button, input, select, textarea { font: inherit; color: inherit; }
+i[data-icon] { display: inline-flex; flex-shrink: 0; }
+svg { width: 18px; height: 18px; flex-shrink: 0; }
+:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+.muted { color: var(--text-2); } .center { text-align: center; } .pad { padding: .9rem 1rem; } .break { word-break: break-word; }
+
+/* ---------- layout ---------- */
+.app { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
+.sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.4rem 1rem; background: var(--white); border-right: 1px solid var(--border); z-index: 60; }
+.main-col { min-width: 0; display: flex; flex-direction: column; }
+.main-content { width: 100%; max-width: 1180px; margin-inline: auto; padding: 1.5rem 1.75rem 3rem; flex: 1; }
+.scrim { display: none; }
+.topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: .9rem; padding: .85rem 1.75rem; background: rgba(250, 249, 255, .88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.nav-toggle { display: none; }
+
+.brand { display: flex; align-items: center; gap: .75rem; text-decoration: none; color: inherit; padding: 0 .4rem; }
+.brand-center { justify-content: center; margin-bottom: 1.2rem; }
+.brand-mark { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #A78BFA, var(--purple) 60%, var(--purple-600)); box-shadow: 0 6px 16px rgba(139, 92, 246, .35); }
+.brand-mark svg { width: 21px; height: 21px; }
+.brand-text { display: flex; flex-direction: column; }
+.brand-name { font: 800 1.2rem/1.1 var(--font-display); letter-spacing: -.02em; }
+.brand-tag { font-size: .74rem; color: var(--text-2); }
+.main-nav { display: flex; flex-direction: column; gap: .25rem; }
+.nav-link { display: flex; align-items: center; gap: .7rem; width: 100%; padding: .7rem .85rem; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-2); font-weight: 500; font-size: .93rem; text-align: left; cursor: pointer; transition: background .15s, color .15s; }
+.nav-link:hover { background: var(--lavender-soft); color: var(--text); }
+.nav-link.active { background: var(--lavender-soft); color: var(--purple-700); font-weight: 600; box-shadow: inset 3px 0 0 var(--purple); }
+.nav-badge { margin-left: auto; min-width: 24px; text-align: center; font-size: .72rem; font-weight: 700; padding: .08rem .5rem; border-radius: 999px; background: var(--white); color: var(--purple-700); border: 1px solid var(--border-strong); }
+.sidebar-foot { margin-top: auto; display: grid; gap: .75rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.sidebar-user { display: flex; align-items: center; gap: .65rem; min-width: 0; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--purple-700); background: var(--lavender-soft); flex-shrink: 0; }
+.user-email { font-size: .82rem; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- buttons & inputs ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .62rem 1.1rem; border: 1px solid transparent; border-radius: var(--r-sm); font-size: .9rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: transform .15s, box-shadow .15s, background .15s, border-color .15s; }
+.btn:active { transform: translateY(1px); } .btn:disabled { opacity: .6; cursor: not-allowed; }
+.btn svg { width: 16px; height: 16px; }
+.btn-sm { padding: .4rem .75rem; font-size: .82rem; } .btn-block { width: 100%; }
+.btn-primary { color: #fff; background: linear-gradient(135deg, #9D78F9, var(--purple) 55%, var(--purple-600)); box-shadow: 0 6px 16px rgba(139, 92, 246, .3); }
+.btn-primary:hover:not(:disabled) { box-shadow: 0 8px 22px rgba(139, 92, 246, .42); transform: translateY(-1px); }
+.btn-outline { color: var(--purple-700); background: var(--lavender-soft); border-color: var(--lavender); }
+.btn-outline:hover { background: #E4DDFC; }
+.btn-ghost { color: var(--text-2); background: var(--white); border-color: var(--border-strong); }
+.btn-ghost:hover { color: var(--text); background: var(--lavender-soft); }
+.btn-danger-outline { color: var(--danger); background: #FEF2F2; border-color: #FECACA; } .btn-danger-outline:hover { background: #FEE2E2; }
+.btn-danger { color: #fff; background: var(--danger); } .btn-danger:hover { background: #B91C1C; }
+.icon-btn { width: 36px; height: 36px; display: inline-grid; place-items: center; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--white); color: var(--text-2); cursor: pointer; transition: all .15s; }
+.icon-btn svg { width: 16px; height: 16px; } .icon-btn:hover { color: var(--purple-700); background: var(--lavender-soft); }
+.icon-btn.danger:hover { color: var(--danger); background: #FEF2F2; border-color: #FECACA; }
+.link-btn { border: 0; background: none; padding: 0; color: var(--purple-700); font-weight: 600; cursor: pointer; text-align: left; }
+.link-btn:hover { text-decoration: underline; }
+input[type=text], input[type=email], input[type=tel], input[type=password], input[type=search], select, textarea { width: 100%; padding: .65rem .85rem; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--white); transition: border-color .15s, box-shadow .15s; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px rgba(139, 92, 246, .18); }
+textarea { resize: vertical; }
+.form-field { display: grid; gap: .35rem; margin-bottom: .9rem; } .form-field label { font-size: .84rem; font-weight: 600; } .required { color: var(--danger); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; } .form-field-full { grid-column: 1 / -1; }
+.form-error { color: var(--danger); background: #FEF2F2; border: 1px solid #FECACA; padding: .6rem .8rem; border-radius: var(--r-sm); font-size: .86rem; margin-bottom: .9rem; }
+.form-info { color: var(--purple-700); background: var(--lavender-soft); padding: .6rem .8rem; border-radius: var(--r-sm); font-size: .86rem; margin-bottom: .9rem; }
+
+/* ---------- cards ---------- */
+.card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+.panel { padding: 1.35rem; }
+.panel-header, .section-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.panel-header { margin-bottom: 1.1rem; } .section-header { margin-bottom: 1.25rem; }
+.panel-subtitle, .section-subtitle { font-size: .86rem; color: var(--text-2); margin-top: .2rem; max-width: 62ch; }
+.pill-badge { display: inline-flex; align-items: center; gap: .4rem; font-size: .78rem; font-weight: 600; color: var(--purple-700); background: var(--lavender-soft); border: 1px solid var(--lavender); padding: .3rem .75rem; border-radius: 999px; }
+.pill-badge svg { width: 14px; height: 14px; }
+
+/* ---------- topbar search / sync ---------- */
+.search-box { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; }
+.search-box > svg, .search-box > i { position: absolute; left: .8rem; color: var(--text-2); pointer-events: none; }
+.search-box input { padding-left: 2.5rem; }
+.global-search { max-width: 520px; }
+.search-results { position: absolute; top: calc(100% + 8px); left: 0; right: 0; max-height: 380px; overflow: auto; background: var(--white); border: 1px solid var(--border-strong); border-radius: var(--r-md); box-shadow: var(--shadow-md); z-index: 50; }
+.sr-group { padding: .4rem; } .sr-group + .sr-group { border-top: 1px solid var(--border); }
+.sr-title { padding: .3rem .6rem; font-size: .75rem; font-weight: 600; color: var(--text-2); }
+.sr-item { display: flex; flex-direction: column; width: 100%; padding: .5rem .6rem; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; }
+.sr-item:hover { background: var(--lavender-soft); } .sr-item b { font-size: .88rem; font-weight: 600; } .sr-item span { font-size: .78rem; color: var(--text-2); }
+.sync-pill { margin-left: auto; display: inline-flex; align-items: center; gap: .5rem; padding: .4rem .85rem; border-radius: 999px; font-size: .8rem; font-weight: 600; border: 1px solid var(--border-strong); background: var(--white); cursor: pointer; white-space: nowrap; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-2); }
+.sync-ok { color: #15803D; border-color: #BBF7D0; background: #F0FDF4; } .sync-ok .status-dot { background: var(--ok); box-shadow: 0 0 0 3px rgba(22, 163, 74, .2); }
+.sync-syncing { color: var(--purple-700); background: var(--lavender-soft); border-color: var(--lavender); } .sync-syncing .status-dot { background: var(--purple); animation: pulse 1s infinite; }
+.sync-error, .sync-offline { color: #B91C1C; border-color: #FECACA; background: #FEF2F2; } .sync-error .status-dot, .sync-offline .status-dot { background: var(--danger); }
+@keyframes pulse { 50% { opacity: .35; } }
+.loading-bar { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 200; background: linear-gradient(90deg, transparent, var(--purple), var(--lavender), transparent); background-size: 50% 100%; background-repeat: no-repeat; animation: slide 1s linear infinite; }
+@keyframes slide { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+
+/* ---------- dashboard ---------- */
+.welcome-banner { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: center; padding: 1.9rem; background: linear-gradient(135deg, var(--white) 55%, var(--lavender-soft)); }
+.welcome-copy h1 { margin: .9rem 0 .6rem; } .welcome-subtitle { color: var(--text-2); max-width: 54ch; margin-bottom: 1.4rem; }
+.quick-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.storage-widget { background: var(--white); border: 1px solid var(--border); border-radius: var(--r-md); padding: 1.3rem; box-shadow: var(--shadow-sm); }
+.storage-widget-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.storage-label { display: block; font-size: .82rem; font-weight: 600; color: var(--text-2); margin-bottom: .2rem; }
+.storage-value-row { display: flex; align-items: baseline; gap: .45rem; flex-wrap: wrap; } .storage-value-row strong { font: 800 1.55rem var(--font-display); } .storage-cap { font-size: .82rem; color: var(--text-2); }
+.storage-ring { --ring-percent: 0; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-size: .78rem; font-weight: 700; color: var(--purple-700); background: radial-gradient(closest-side, var(--white) 76%, transparent 77% 100%), conic-gradient(var(--purple) calc(var(--ring-percent) * 1%), var(--lavender-soft) 0); }
+.storage-bar-track { display: flex; height: 10px; border-radius: 999px; background: var(--lavender-soft); overflow: hidden; margin-bottom: 1rem; }
+.storage-bar-segment { height: 100%; transition: width .35s ease; }
+.seg-docs, .dot-docs { background: var(--purple); } .seg-images, .dot-images { background: var(--lavender); } .seg-data, .dot-data { background: #7DD3FC; }
+.storage-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.storage-legend li { display: flex; align-items: center; gap: .55rem; font-size: .84rem; }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; } .legend-name { color: var(--text-2); } .legend-size { margin-left: auto; font-weight: 600; }
+.stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.stat-card { display: flex; gap: .95rem; padding: 1.2rem; transition: box-shadow .18s, border-color .18s; }
+.stat-card:hover { box-shadow: var(--shadow-md); border-color: var(--lavender); }
+.stat-icon { width: 44px; height: 44px; display: grid; place-items: center; flex-shrink: 0; border-radius: 12px; color: var(--purple-700); background: var(--lavender-soft); }
+.stat-icon svg { width: 21px; height: 21px; } .stat-icon.icon-warn { color: var(--danger); background: #FEF2F2; }
+.stat-body { display: flex; flex-direction: column; min-width: 0; }
+.stat-title { font-size: .82rem; color: var(--text-2); font-weight: 500; }
+.stat-number { font: 800 1.65rem/1.25 var(--font-display); margin-block: .1rem; } .stat-text { font-size: 1.2rem; }
+.stat-meta { font-size: .78rem; color: var(--text-2); }
+.dashboard-split { display: grid; grid-template-columns: 1.1fr .9fr; gap: 1.25rem; margin-top: 1.25rem; }
+.mini-file-list { display: grid; gap: .25rem; }
+.mini-file { display: flex; align-items: center; gap: .8rem; padding: .65rem .5rem; border-radius: var(--r-sm); } .mini-file:hover { background: var(--bg); }
+.mini-file-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.mini-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.file-meta { font-size: .78rem; color: var(--text-2); }
+.file-badge { flex-shrink: 0; min-width: 46px; text-align: center; padding: .3rem .5rem; border-radius: 8px; font-size: .72rem; font-weight: 700; color: var(--purple-700); background: var(--lavender-soft); }
+.badge-jpg, .badge-png { color: #0369A1; background: #E0F2FE; } .badge-txt, .badge-csv { color: #4D7C0F; background: #ECFCCB; }
+.count-chip, .category-pill { display: inline-block; padding: .18rem .6rem; border-radius: 999px; font-size: .74rem; font-weight: 600; white-space: nowrap; }
+.count-chip { color: var(--purple-700); background: var(--lavender-soft); border: 1px solid var(--lavender); }
+.count-chip-warn { color: #B45309; background: #FFFBEB; border-color: #FDE68A; cursor: help; }
+.category-pill { color: var(--text-2); background: var(--bg); border: 1px solid var(--border-strong); }
+
+/* ---------- activity ---------- */
+.activity-list { display: grid; gap: .15rem; }
+.activity-item { display: flex; align-items: flex-start; gap: .85rem; padding: .75rem .35rem; border-bottom: 1px solid var(--border); } .activity-item:last-child { border-bottom: 0; }
+.activity-dot { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; color: var(--purple-700); background: var(--lavender-soft); }
+.activity-dot svg { width: 16px; height: 16px; } .act-delete { color: var(--danger); background: #FEF2F2; } .act-update { color: var(--warn); background: #FFFBEB; }
+.activity-content { flex: 1; min-width: 0; } .activity-title { font-weight: 600; font-size: .92rem; } .activity-detail { font-size: .82rem; color: var(--text-2); word-break: break-word; }
+.activity-time { font-size: .76rem; color: var(--text-2); white-space: nowrap; }
+
+/* ---------- library ---------- */
+.dropzone { display: grid; justify-items: center; gap: .6rem; padding: 2.2rem 1.5rem; text-align: center; border: 2px dashed var(--lavender); background: linear-gradient(180deg, var(--white), var(--lavender-soft)); cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+.dropzone:hover, .dropzone.drag-over { border-color: var(--purple); background: var(--lavender-soft); }
+.dropzone.drag-over { transform: scale(1.01); }
+.dropzone-icon { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 16px; color: #fff; background: linear-gradient(135deg, #A78BFA, var(--purple-600)); box-shadow: 0 8px 20px rgba(139, 92, 246, .35); } .dropzone-icon svg { width: 26px; height: 26px; }
+.upload-queue { display: grid; gap: .6rem; margin: 1rem 0; } .upload-queue:empty { display: none; }
+.queue-item { padding: .8rem 1rem; background: var(--white); border: 1px solid var(--border); border-radius: var(--r-md); }
+.queue-top { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; font-size: .86rem; }
+.queue-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .queue-stage { color: var(--text-2); text-align: right; }
+.progress { height: 6px; border-radius: 999px; background: var(--lavender-soft); overflow: hidden; } .progress-fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--lavender), var(--purple)); transition: width .2s; }
+.queue-done .queue-stage { color: var(--ok); } .queue-error { border-color: #FECACA; background: #FEF2F2; cursor: pointer; } .queue-error .queue-stage { color: var(--danger); } .queue-error .progress-fill { background: var(--danger); width: 100%; }
+.toolbar { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; padding: .85rem; margin: 1rem 0; }
+.filter-group { display: flex; gap: .6rem; } .select-input { min-width: 150px; }
+.files-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1rem; } .files-grid > .card:only-child { grid-column: 1 / -1; }
+.file-card { display: flex; flex-direction: column; gap: .85rem; padding: 1.1rem; transition: box-shadow .18s, border-color .18s; } .file-card:hover { box-shadow: var(--shadow-md); border-color: var(--lavender); }
+.file-card-top { display: flex; gap: .85rem; align-items: center; } .file-info { min-width: 0; }
+.file-name { font-size: .96rem; } .file-name .link-btn { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.file-card-tags { display: flex; flex-wrap: wrap; gap: .4rem; } .file-card-actions { display: flex; gap: .5rem; margin-top: auto; align-items: center; } .file-card-actions .icon-btn { margin-left: auto; }
+
+/* ---------- tables ---------- */
+.table-card { overflow: hidden; } .table-scroll { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.data-table th { position: sticky; top: 0; padding: .8rem 1rem; text-align: left; font-size: .78rem; font-weight: 600; color: var(--text-2); background: var(--bg); border-bottom: 1px solid var(--border); white-space: nowrap; }
+.data-table td { padding: .8rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; } .data-table tbody tr:hover { background: #FCFBFF; }
+.record-name-cell { font-weight: 600; white-space: nowrap; } .record-desc-cell { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.cell-wrap { min-width: 120px; max-width: 420px; word-break: break-word; } .row-actions { display: flex; gap: .4rem; }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.1rem 1.5rem; margin: 0; } .meta-grid dt { font-size: .78rem; color: var(--text-2); } .meta-grid dd { margin: .15rem 0 0; font-weight: 500; word-break: break-word; }
+.details-search { flex: 0 1 280px; }
+
+/* ---------- modals ---------- */
+.modal-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 1rem; background: rgba(41, 36, 58, .45); backdrop-filter: blur(3px); overflow-y: auto; }
+.modal { width: 100%; max-width: 560px; padding: 1.5rem; box-shadow: var(--shadow-md); } .modal-lg { max-width: 920px; } .modal-sm { max-width: 440px; } .modal-sm .muted { margin: .6rem 0 0; }
+.modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+.modal-actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1.25rem; }
+.preview-title-wrap { min-width: 0; } .preview-title-wrap h2 { word-break: break-word; } .preview-meta { font-size: .8rem; color: var(--text-2); }
+.preview-body { max-height: 66vh; overflow: auto; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg); padding: .75rem; }
+.preview-image { display: block; max-width: 100%; max-height: 62vh; margin: 0 auto; border-radius: 8px; } .preview-pdf { width: 100%; height: 62vh; border: 0; background: #fff; }
+.preview-text { margin: 0; white-space: pre-wrap; word-break: break-word; font: .86rem/1.6 ui-monospace, Menlo, monospace; }
+.detail-row { padding: .7rem 0; border-bottom: 1px solid var(--border); } .detail-label { display: block; font-size: .76rem; color: var(--text-2); margin-bottom: .15rem; } .detail-value { word-break: break-word; }
+
+/* ---------- misc ---------- */
+.empty-state { display: grid; justify-items: center; gap: .4rem; padding: 2.5rem 1.5rem; text-align: center; } .empty-state p { color: var(--text-2); max-width: 46ch; font-size: .9rem; }
+.empty-icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; color: var(--purple); background: var(--lavender-soft); margin-bottom: .3rem; } .empty-icon svg { width: 24px; height: 24px; }
+.toast-container { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 300; display: grid; gap: .6rem; max-width: min(420px, calc(100vw - 2rem)); }
+.toast { padding: .8rem 1.1rem; border-radius: var(--r-md); background: var(--text); color: #fff; font-size: .88rem; box-shadow: var(--shadow-md); animation: toastIn .2s ease; } .toast-error { background: #B91C1C; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } }
+.gate { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; background: radial-gradient(circle at 50% 0, var(--lavender-soft), var(--bg) 60%); }
+.gate-card { width: 100%; max-width: 440px; padding: 2rem; } .gate-card h1 { font-size: 1.45rem; margin-bottom: .4rem; } .gate-card .muted { margin-bottom: 1.3rem; font-size: .92rem; } .gate-card .link-btn { display: block; margin: 1rem auto 0; }
+.steps { padding-left: 1.2rem; display: grid; gap: .5rem; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .welcome-banner, .dashboard-split { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: fixed; inset: 0 auto 0 0; width: min(290px, 86vw); transform: translateX(-100%); transition: transform .25s ease; box-shadow: var(--shadow-md); }
+  body.nav-open .sidebar { transform: none; }
+  body.nav-open .scrim { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(41, 36, 58, .4); }
+  .nav-toggle { display: inline-grid; flex-shrink: 0; }
+  .topbar { padding: .75rem 1rem; } .main-content { padding: 1.1rem 1rem 2.5rem; }
+}
+@media (max-width: 640px) {
+  .stats-grid, .form-grid { grid-template-columns: 1fr; } .welcome-banner { padding: 1.25rem; } .filter-group { width: 100%; } .filter-group .select-input { flex: 1; min-width: 0; }
+  .sync-pill #syncText { display: none; } .sync-pill { padding: .55rem; } .modal { padding: 1.1rem; } .activity-item { flex-wrap: wrap; } .activity-time { width: 100%; padding-left: 49px; }
+  .dropzone { padding: 1.5rem 1rem; } .record-desc-cell { max-width: 140px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* FileNest — Cherry Edition: visual-only skin; application logic remains unchanged. */
+:root {
+  --purple:#9F2342; --purple-600:#861B36; --purple-700:#70152D;
+  --lavender:#E9A8B7; --lavender-soft:#FCEBF0; --bg:#FFF8F8; --white:#FFFFFF;
+  --text:#321923; --text-2:#8D6B76; --border:#F1DDE2; --border-strong:#E8C4CE;
+  --ok:#16845B; --warn:#B7791F; --danger:#C43B50;
+  --shadow-sm:0 2px 8px rgba(112,21,45,.045),0 8px 24px rgba(112,21,45,.035);
+  --shadow-md:0 16px 42px rgba(112,21,45,.13);
+  --r-sm:12px; --r-md:17px; --r-lg:22px;
+}
+body { background:linear-gradient(145deg,#FFF9FA 0%,#FFF5F6 52%,#FFF9F5 100%); }
+.app { background:transparent; }
+.sidebar { background:rgba(255,255,255,.94); border-right-color:#F0DCE1; box-shadow:8px 0 30px rgba(112,21,45,.025); }
+.brand-mark { background:linear-gradient(145deg,#D94F70 0%,#A51F42 58%,#70152D 100%); box-shadow:0 8px 20px rgba(159,35,66,.27); border-radius:14px; }
+.brand-name { color:#421A27; letter-spacing:-.045em; }
+.brand-tag { color:#9B7882; }
+.nav-link { border-radius:12px; padding:.76rem .9rem; transition:background .2s ease,color .2s ease,transform .2s ease,box-shadow .2s ease; }
+.nav-link:hover { background:#FFF1F4; color:#70152D; transform:translateX(2px); }
+.nav-link.active { background:linear-gradient(100deg,#FCE8ED,#FFF3F5); color:#861B36; box-shadow:inset 3px 0 0 #A51F42; }
+.nav-badge { background:#FFF8F9; color:#861B36; border-color:#EBCAD3; }
+.avatar { color:#861B36; background:#FCEBF0; }
+.topbar { background:rgba(255,249,250,.86); border-bottom-color:#F0DCE1; }
+.btn { border-radius:12px; transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease; }
+.btn-primary { color:#fff; background:linear-gradient(135deg,#D94F70 0%,#A51F42 58%,#801A35 100%); box-shadow:0 7px 18px rgba(159,35,66,.22); }
+.btn-primary:hover:not(:disabled) { box-shadow:0 11px 24px rgba(159,35,66,.3); transform:translateY(-2px); }
+.btn-outline { color:#861B36; background:#FCEBF0; border-color:#E9A8B7; }
+.btn-outline:hover { background:#F8DDE5; }
+.btn-ghost,.icon-btn { border-color:#E8C4CE; background:#fff; }
+.icon-btn:hover { color:#70152D; background:#FCEBF0; border-color:#E9A8B7; }
+.link-btn,code { color:#861B36; }
+code { background:#FCEBF0; }
+input:focus,select:focus,textarea:focus { border-color:#B83A5B; box-shadow:0 0 0 3px rgba(184,58,91,.13); }
+.card { border-color:#F0DCE1; box-shadow:var(--shadow-sm); }
+.card:hover { border-color:#E8B9C5; }
+.pill-badge,.count-chip { color:#861B36; background:#FCEBF0; border-color:#EBCAD3; }
+.search-results { border-color:#E8C4CE; box-shadow:var(--shadow-md); }
+.sr-item:hover { background:#FFF1F4; }
+.sync-syncing { color:#861B36; background:#FCEBF0; border-color:#E9A8B7; }
+.sync-syncing .status-dot { background:#A51F42; }
+.loading-bar { background:linear-gradient(90deg,transparent,#A51F42,#E9A8B7,transparent); }
+.welcome-banner { background:radial-gradient(circle at 90% 10%,rgba(233,168,183,.22),transparent 34%),linear-gradient(125deg,#fff 42%,#FFF0F3 100%); border-color:#F0DCE1; position:relative; overflow:hidden; }
+.welcome-banner::after { content:""; position:absolute; width:210px;height:210px;border:1px solid rgba(165,31,66,.08);border-radius:50%;right:-72px;top:-100px;box-shadow:0 0 0 22px rgba(165,31,66,.025),0 0 0 46px rgba(165,31,66,.018);pointer-events:none; }
+.storage-widget { border-color:#F0DCE1; }
+.storage-ring { color:#861B36; background:radial-gradient(closest-side,#fff 76%,transparent 77% 100%),conic-gradient(#A51F42 calc(var(--ring-percent) * 1%),#FCEBF0 0); }
+.storage-bar-track { background:#FCEBF0; }
+.seg-docs,.dot-docs { background:#A51F42; }
+.seg-images,.dot-images { background:#E9A8B7; }
+.seg-data,.dot-data { background:#D9A36C; }
+.stat-card { border-radius:19px; }
+.stat-card:hover,.file-card:hover { box-shadow:0 13px 30px rgba(112,21,45,.09); border-color:#E5A8B7; transform:translateY(-2px); }
+.stat-icon,.empty-icon { color:#861B36; background:#FCEBF0; border-radius:14px; }
+.stat-icon.icon-warn { color:#B4233D; background:#FFF0F1; }
+.file-badge { color:#861B36; background:#FCEBF0; }
+.badge-jpg,.badge-png { color:#9B4A62; background:#FBEAF0; }
+.badge-txt,.badge-csv { color:#527A4B; background:#EFF7E9; }
+.count-chip-warn { color:#986014; background:#FFF8E8; border-color:#F3DCA9; }
+.category-pill { background:#FFF8F9; border-color:#E8C4CE; }
+.data-table th { background:#FFF5F7; }
+.data-table tbody tr:hover { background:#FFFAFB; }
+.modal-backdrop { background:rgba(54,18,31,.48); }
+.toast { background:#421A27; }
+.toast-error { background:#B4233D; }
+.gate { background:radial-gradient(circle at 50% 0,#FCEBF0,#FFF8F8 62%); }
+.dropzone { border-color:#E5A8B7; background:#FFFAFB; }
+.dropzone:hover,.dropzone.dragover { background:#FFF0F3; border-color:#A51F42; }
+.activity-item { border-color:#F1DDE2; }
+/* Gentle entrance and hover motion without changing interactions. */
+@keyframes cherryRise { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
+.main-content > section { animation:cherryRise .42s ease both; }
+.stats-grid > * { animation:cherryRise .45s ease both; }
+.stats-grid > *:nth-child(2) { animation-delay:.04s; }
+.stats-grid > *:nth-child(3) { animation-delay:.08s; }
+.stats-grid > *:nth-child(4) { animation-delay:.12s; }
+.stats-grid > *:nth-child(5) { animation-delay:.16s; }
+.stats-grid > *:nth-child(6) { animation-delay:.20s; }
+@media (max-width:900px) { .sidebar { box-shadow:16px 0 42px rgba(75,15,34,.16); } }
+@media (max-width:640px) { .welcome-banner::after { opacity:.5; } .stat-card { padding:1rem; } }
+@media (prefers-reduced-motion:reduce) { .main-content > section,.stats-grid > * { animation:none; } }
+
+
+
+/* ==========================================================
+   FILENEST — ROYAL CHERRY / SILVER / WHITE / GOLD EDITION
+   Visual layer only. Existing markup and application logic
+   are intentionally preserved.
+   ========================================================== */
+:root {
+  --cherry-950:#310711;
+  --cherry-900:#470B19;
+  --cherry-800:#650F25;
+  --cherry-700:#82142F;
+  --cherry-600:#A51F42;
+  --cherry-500:#C52D52;
+  --silver-50:#FBFBFC;
+  --silver-100:#F2F3F5;
+  --silver-200:#DDE0E4;
+  --silver-300:#C5CAD1;
+  --silver-500:#8B929C;
+  --gold-300:#EAD28B;
+  --gold-400:#D8B65B;
+  --gold-500:#B99035;
+  --white:#FFFFFF;
+  --text:#32131D;
+  --text-2:#796A70;
+  --bg:#F7F6F6;
+  --border:#E3DDE0;
+  --border-strong:#C9C2C6;
+  --purple:var(--cherry-600);
+  --purple-600:var(--cherry-700);
+  --purple-700:var(--cherry-800);
+  --lavender:var(--silver-300);
+  --lavender-soft:#F5F1F2;
+  --shadow-sm:0 3px 12px rgba(49,7,17,.055),0 1px 2px rgba(49,7,17,.04);
+  --shadow-md:0 18px 48px rgba(49,7,17,.14);
+}
+html { background:var(--bg); }
+body {
+  color:var(--text);
+  background:
+    radial-gradient(ellipse at 88% 0%,rgba(216,182,91,.075),transparent 28rem),
+    linear-gradient(145deg,#FAF9F9 0%,#F5F3F4 100%);
+}
+h1,h2,h3 { color:var(--cherry-950); }
+::selection { color:#fff; background:var(--cherry-700); }
+:focus-visible { outline-color:var(--gold-500); }
+
+/* Deep cherry navigation with fine metallic trim */
+.sidebar {
+  color:#FFF9FA;
+  background:linear-gradient(165deg,var(--cherry-900) 0%,var(--cherry-950) 100%);
+  border-right:1px solid rgba(216,182,91,.58);
+  box-shadow:12px 0 36px rgba(49,7,17,.13);
+}
+.sidebar::after {
+  content:"";
+  position:absolute;
+  top:0;right:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,transparent,var(--gold-400) 18%,#E9E9EC 48%,var(--gold-500) 82%,transparent);
+  opacity:.78;pointer-events:none;
+}
+.brand { color:#fff; }
+.brand-mark {
+  background:linear-gradient(145deg,#D84A68 0%,var(--cherry-600) 48%,var(--cherry-950) 100%);
+  border:1px solid rgba(234,210,139,.9);
+  box-shadow:0 7px 22px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.brand-name { color:#fff; }
+.brand-tag { color:#E8D9DD; }
+.main-nav { gap:.42rem; }
+.nav-link {
+  color:#E6D7DC;
+  border:1px solid transparent;
+  border-radius:12px;
+  padding:.78rem .9rem;
+}
+.nav-link i,.nav-link svg { color:#E5C982; }
+.nav-link:hover {
+  color:#fff;
+  background:rgba(255,255,255,.09);
+  border-color:rgba(234,210,139,.25);
+  transform:translateX(2px);
+}
+.nav-link.active {
+  color:#fff;
+  background:linear-gradient(100deg,rgba(197,45,82,.48),rgba(255,255,255,.075));
+  border-color:rgba(234,210,139,.58);
+  box-shadow:inset 3px 0 0 var(--gold-400),0 5px 18px rgba(0,0,0,.12);
+}
+.nav-link.active i,.nav-link.active svg { color:var(--gold-300); }
+.nav-badge {
+  color:var(--cherry-950);
+  background:linear-gradient(135deg,#F8E9B8,#D8B65B);
+  border:1px solid #F4E5B4;
+}
+.sidebar-foot { border-top:1px solid rgba(234,210,139,.28); }
+.sidebar-foot .user-email,.sidebar-foot #bucketInfo { color:#E8D9DD; }
+.avatar {
+  color:var(--cherry-950);
+  background:linear-gradient(145deg,#FFF,#E3E5E8);
+  border:1px solid var(--gold-400);
+}
+
+/* Clean silver-white top navigation */
+.topbar {
+  background:rgba(255,255,255,.91);
+  border-bottom:1px solid var(--silver-300);
+  box-shadow:0 4px 18px rgba(49,7,17,.035);
+}
+.topbar::after {
+  content:"";
+  position:absolute;left:0;right:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold-400),var(--silver-300),var(--gold-400),transparent);
+  opacity:.75;
+}
+.search-box input {
+  background:#fff;
+  border-color:var(--silver-300);
+}
+.search-box input::placeholder { color:#9A9094; }
+.search-box > svg,.search-box > i { color:var(--cherry-700); }
+.sync-pill {
+  border-color:var(--silver-300);
+  box-shadow:inset 0 1px 0 #fff;
+}
+.sync-syncing {
+  color:var(--cherry-800);
+  background:#F8F3F4;
+  border-color:var(--gold-400);
+}
+.sync-syncing .status-dot { background:var(--gold-500); }
+.loading-bar {
+  background:linear-gradient(90deg,transparent,var(--cherry-600),var(--gold-400),#E7E9EC,transparent);
+}
+
+/* Buttons: cherry enamel with restrained gold detailing */
+.btn { border-radius:11px; }
+.btn-primary {
+  color:#fff;
+  background:linear-gradient(135deg,#C83B5D 0%,var(--cherry-700) 58%,var(--cherry-950) 100%);
+  border:1px solid rgba(216,182,91,.86);
+  box-shadow:0 7px 18px rgba(101,15,37,.2),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.btn-primary:hover:not(:disabled) {
+  background:linear-gradient(135deg,#D44A69 0%,var(--cherry-700) 58%,var(--cherry-950) 100%);
+  border-color:var(--gold-300);
+  box-shadow:0 11px 25px rgba(101,15,37,.27),0 0 0 2px rgba(216,182,91,.12);
+  transform:translateY(-2px);
+}
+.btn-outline {
+  color:var(--cherry-800);
+  background:linear-gradient(135deg,#fff,#F5F2F3);
+  border-color:var(--gold-400);
+}
+.btn-outline:hover { background:#F8F0E3; border-color:var(--gold-500); }
+.btn-ghost,.icon-btn {
+  color:var(--cherry-800);
+  background:#fff;
+  border-color:var(--silver-300);
+}
+.btn-ghost:hover,.icon-btn:hover {
+  color:var(--cherry-950);
+  background:#F7F3F4;
+  border-color:var(--gold-400);
+  box-shadow:0 3px 10px rgba(49,7,17,.06);
+}
+.icon-btn.danger:hover { border-color:#E9B8C0; }
+.link-btn,code { color:var(--cherry-700); }
+code { background:#F3E9EC; }
+input[type=text],input[type=email],input[type=tel],input[type=password],
+input[type=search],select,textarea {
+  border-color:var(--silver-300);
+  background:#fff;
+}
+input:focus,select:focus,textarea:focus {
+  border-color:var(--cherry-600);
+  box-shadow:0 0 0 3px rgba(165,31,66,.11),0 0 0 1px rgba(216,182,91,.45);
+}
+.form-info { color:var(--cherry-800); background:#F5EEF0; }
+
+/* White surfaces, silver edges and gold pinstripe */
+.card,.storage-widget,.queue-item {
+  background:linear-gradient(155deg,#fff 0%,#FDFCFD 100%);
+  border:1px solid var(--silver-300);
+  box-shadow:var(--shadow-sm);
+}
+.card { position:relative; }
+.panel,.stat-card,.file-card { border-radius:17px; }
+.panel-header h2,.section-header h1 { color:var(--cherry-950); }
+.panel-subtitle,.section-subtitle { color:#81747A; }
+.pill-badge,.count-chip {
+  color:var(--cherry-800);
+  background:linear-gradient(135deg,#FFF,#F2ECEE);
+  border:1px solid var(--silver-300);
+  box-shadow:inset 0 1px 0 #fff;
+}
+.pill-badge svg { color:var(--gold-500); }
+.search-results { border-color:var(--silver-300); }
+.sr-item:hover { background:#F7F2F3; }
+
+/* Dashboard hero: rich cherry panel, white type, gold details */
+.welcome-banner {
+  color:#fff;
+  background:
+    radial-gradient(circle at 88% 14%,rgba(234,210,139,.17),transparent 24%),
+    radial-gradient(circle at 100% 100%,rgba(255,255,255,.08),transparent 38%),
+    linear-gradient(120deg,var(--cherry-950) 0%,var(--cherry-800) 58%,#9A1D3D 100%);
+  border:1px solid var(--gold-500);
+  box-shadow:0 16px 36px rgba(49,7,17,.18),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.welcome-banner::before {
+  content:"";
+  position:absolute;inset:9px;
+  border:1px solid rgba(234,210,139,.38);
+  border-radius:15px;
+  pointer-events:none;
+}
+.welcome-banner::after {
+  content:"";
+  position:absolute;width:260px;height:260px;
+  border:1px solid rgba(234,210,139,.22);
+  border-radius:50%;right:-85px;top:-125px;
+  box-shadow:0 0 0 22px rgba(234,210,139,.045),0 0 0 48px rgba(255,255,255,.025),0 0 0 76px rgba(234,210,139,.025);
+  pointer-events:none;
+}
+.welcome-copy,.storage-widget { position:relative;z-index:1; }
+.welcome-copy h1 { color:#fff; }
+.welcome-subtitle { color:#F0E4E7; }
+.welcome-banner .pill-badge {
+  color:#F8E7B3;
+  background:rgba(255,255,255,.09);
+  border-color:rgba(234,210,139,.65);
+}
+.welcome-banner .pill-badge svg { color:var(--gold-300); }
+.welcome-banner .btn-primary {
+  color:var(--cherry-950);
+  background:linear-gradient(135deg,#F4E3A8,#D8B65B);
+  border-color:#F8EBC4;
+  box-shadow:0 6px 16px rgba(0,0,0,.16);
+}
+.welcome-banner .btn-primary:hover:not(:disabled) { background:linear-gradient(135deg,#FFF0BD,#D8B65B); }
+.welcome-banner .btn-outline {
+  color:#fff;background:rgba(255,255,255,.09);
+  border-color:rgba(234,210,139,.7);
+}
+.welcome-banner .btn-outline:hover { background:rgba(255,255,255,.16); }
+.welcome-banner .btn-ghost {
+  color:#fff;background:rgba(255,255,255,.07);
+  border-color:rgba(255,255,255,.28);
+}
+.welcome-banner .btn-ghost:hover { background:rgba(255,255,255,.15);color:#fff; }
+.storage-widget {
+  background:linear-gradient(145deg,#fff 0%,#F7F6F6 100%);
+  border:1px solid var(--gold-400);
+  box-shadow:0 10px 28px rgba(0,0,0,.14),inset 0 1px 0 #fff;
+}
+.storage-label { color:var(--cherry-800); }
+.storage-value-row strong { color:var(--cherry-950); }
+.storage-ring {
+  color:var(--cherry-800);
+  background:radial-gradient(closest-side,#fff 76%,transparent 77% 100%),conic-gradient(var(--cherry-700) calc(var(--ring-percent) * 1%),#E6E7E9 0);
+}
+.storage-bar-track { background:#E7E8EA; }
+.seg-docs,.dot-docs { background:var(--cherry-700); }
+.seg-images,.dot-images { background:var(--silver-500); }
+.seg-data,.dot-data { background:var(--gold-400); }
+.legend-name { color:#766B70; }
+.legend-size { color:var(--cherry-900); }
+
+/* Stat tiles and file cards */
+.stat-card {
+  border-top:2px solid var(--gold-400);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.stat-card:hover,.file-card:hover {
+  transform:translateY(-3px);
+  border-color:var(--gold-400);
+  box-shadow:0 15px 32px rgba(49,7,17,.11);
+}
+.stat-icon,.empty-icon {
+  color:#fff;
+  background:linear-gradient(145deg,var(--cherry-700),var(--cherry-950));
+  border:1px solid rgba(216,182,91,.75);
+}
+.stat-icon.icon-warn { color:#9C263E;background:#FBEDEF;border-color:#E8C4CB; }
+.stat-number { color:var(--cherry-950); }
+.file-badge {
+  color:var(--cherry-800);
+  background:#F3EAED;
+  border:1px solid #E1D2D7;
+}
+.badge-jpg,.badge-png { color:#59616B;background:#EFF1F3;border:1px solid #D9DDE1; }
+.badge-txt,.badge-csv { color:#76602C;background:#F8F3E5;border:1px solid #E9D9A9; }
+.category-pill { color:#75686E;background:#F7F5F6;border-color:var(--silver-300); }
+.mini-file:hover { background:#F7F3F4; }
+
+/* Upload area and progress */
+.dropzone {
+  border:1.5px dashed var(--gold-500);
+  background:linear-gradient(145deg,#fff 0%,#F6F3F4 100%);
+  border-radius:18px;
+}
+.dropzone:hover,.dropzone.drag-over {
+  border-color:var(--cherry-600);
+  background:linear-gradient(145deg,#fff,#F8EEF1);
+  box-shadow:inset 0 0 0 1px rgba(216,182,91,.45);
+}
+.dropzone-icon {
+  color:#fff;
+  background:linear-gradient(145deg,#C83B5D,var(--cherry-950));
+  border:1px solid var(--gold-400);
+  box-shadow:0 8px 22px rgba(101,15,37,.22);
+}
+.progress { background:#E7E8EA; }
+.progress-fill { background:linear-gradient(90deg,var(--cherry-700),var(--gold-400)); }
+.queue-item { border-color:var(--silver-300); }
+.queue-done { border-color:#B8D8C7; }
+
+/* Tables, activity and dialogs */
+.data-table th {
+  color:var(--cherry-800);
+  background:linear-gradient(90deg,#F3F1F2,#FAF9FA);
+  border-bottom:1px solid var(--gold-400);
+}
+.data-table td { border-bottom-color:#E7E3E5; }
+.data-table tbody tr:hover { background:#FBF7F8; }
+.activity-item { border-color:#E7E1E3; }
+.activity-dot {
+  color:#fff;
+  background:linear-gradient(145deg,var(--cherry-700),var(--cherry-950));
+  border:1px solid rgba(216,182,91,.55);
+}
+.act-update { color:#87651E;background:#FBF5E7; }
+.act-delete { color:#B4233D;background:#FBEDEF; }
+.modal-backdrop { background:rgba(34,8,15,.62);backdrop-filter:blur(7px); }
+.modal {
+  border:1px solid var(--gold-400);
+  box-shadow:0 24px 70px rgba(0,0,0,.26),inset 0 1px 0 #fff;
+}
+.modal-header { padding-bottom:.85rem;border-bottom:1px solid var(--silver-200); }
+.preview-body { border-color:var(--silver-300);background:#F6F5F6; }
+.detail-row { border-color:var(--silver-200); }
+.toast { background:linear-gradient(110deg,var(--cherry-900),var(--cherry-950));border:1px solid rgba(216,182,91,.55); }
+.toast-error { background:#9F1D37; }
+.gate {
+  background:radial-gradient(circle at 50% 0,rgba(216,182,91,.14),transparent 28rem),linear-gradient(145deg,#F8F7F7,#F0EDEF);
+}
+.gate-card { border-top:3px solid var(--gold-400); }
+
+/* Fine gold detailing, controlled motion and responsive polish */
+.section-header { align-items:center; }
+.section-header h1 { letter-spacing:-.04em; }
+#section-library .section-header,#section-records .section-header,#section-activity .section-header { padding-bottom:.9rem;border-bottom:1px solid var(--silver-300); }
+#section-library .section-header::after { content:"";height:2px;width:64px;background:linear-gradient(90deg,var(--cherry-700),var(--gold-400));display:none; }
+button,.card,.dropzone,.icon-btn { -webkit-tap-highlight-color:transparent; }
+@media (max-width:900px) {
+  .sidebar { border-right:1px solid var(--gold-400); }
+  body.nav-open .scrim { background:rgba(30,5,12,.62);backdrop-filter:blur(2px); }
+}
+@media (max-width:640px) {
+  .welcome-banner { gap:1.15rem;padding:1.2rem; }
+  .welcome-banner::before { inset:6px; }
+  .welcome-copy h1 { font-size:1.55rem; }
+  .storage-widget { padding:1rem; }
+  .stat-card { border-top-width:2px; }
+  .topbar { gap:.55rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important;transition-duration:.01ms!important; }
+}
+
+
+/* Full cherry canvas: the page background itself is cherry red. */
+html, body {
+  background: #650F25 !important;
+}
+body {
+  background:
+    radial-gradient(ellipse at 82% 8%, rgba(216,182,91,.16), transparent 32rem),
+    radial-gradient(ellipse at 12% 92%, rgba(197,45,82,.22), transparent 34rem),
+    linear-gradient(135deg, #310711 0%, #650F25 48%, #82142F 100%) !important;
+  background-attachment: fixed !important;
+}
+.app, .main-area, .main-content {
+  background: transparent !important;
+}
+.topbar {
+  background: linear-gradient(100deg, #470B19 0%, #650F25 55%, #82142F 100%) !important;
+  color: #fff !important;
+  border-bottom: 1px solid #D8B65B !important;
+}
+.topbar h1, .topbar h2, .topbar .page-title,
+.topbar .breadcrumb, .topbar .muted {
+  color: #FFF8FA !important;
+}
+.topbar .search-box input {
+  background: rgba(255,255,255,.96) !important;
+}
+
+</style>
+
+<style id="filenest-analysis-styles">
+.fn-analysis-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.fn-analysis-grid>div{padding:1rem;border:1px solid #D85B78;border-radius:12px;background:linear-gradient(145deg,#F8C4CE,#EF9BAD);display:grid;gap:.25rem}
+.fn-analysis-grid span{font-size:.78rem;color:#64172B;font-weight:600}.fn-analysis-grid strong{font-size:1.35rem;color:#470817}
+.fn-keywords-wrap{display:grid;gap:.6rem;margin-top:1rem;color:#64172B}.fn-keywords{display:flex;flex-wrap:wrap;gap:.5rem}.fn-keyword{padding:.35rem .65rem;border-radius:999px;background:#F5DDE2;border:1px solid #D7AD45;color:#64172B;font-size:.82rem}.fn-keyword b{margin-left:.25rem;color:#470817}.fn-analysis-note{margin-top:.85rem;color:#827A94;font-size:.78rem}
+@media(max-width:700px){.fn-analysis-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-actions{flex-wrap:wrap}}
+</style>
+<style>
+/* Dashboard cards: soft cherry-red surfaces with clear contrast. */
+#section-dashboard .stat-card,
+#section-dashboard .dashboard-split > .panel,
+#section-dashboard .dashboard-panel,
+#section-dashboard .storage-widget {
+  background: linear-gradient(145deg, #F6B7C4 0%, #EF9BAD 56%, #E98299 100%) !important;
+  border: 1px solid #D85B78 !important;
+  box-shadow: 0 7px 20px rgba(49, 7, 17, .18), inset 0 1px 0 rgba(255,255,255,.32) !important;
+}
+#section-dashboard .stat-card { border-top: 3px solid #D7AD45 !important; }
+#section-dashboard .dashboard-split .panel-header,
+#section-dashboard .dashboard-split .panel-body { background: transparent !important; }
+#section-dashboard .stat-title,
+#section-dashboard .stat-meta,
+#section-dashboard .panel-subtitle,
+#section-dashboard .storage-label,
+#section-dashboard .legend-name { color: #64172B !important; }
+#section-dashboard .stat-number,
+#section-dashboard .panel-header h2,
+#section-dashboard .storage-value-row strong,
+#section-dashboard .legend-size { color: #470817 !important; }
+#section-dashboard .mini-file:hover,
+#section-dashboard .activity-item:hover { background: rgba(255,255,255,.32) !important; }
+#section-dashboard .storage-ring {
+  background: radial-gradient(closest-side, #F6B7C4 76%, transparent 77% 100%),
+    conic-gradient(#8F1D3D calc(var(--ring-percent) * 1%), #E98299 0) !important;
+}
+</style>
+</head>
+<body>
+  <div class="loading-bar" id="loadingBar" hidden></div>
+
+  <div class="app" id="app" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a href="#dashboard" class="brand" aria-label="FileNest Home">
+        <span class="brand-mark" data-icon="logo"></span>
+        <span class="brand-text"><span class="brand-name">FileNest</span><span class="brand-tag">Personal Cloud Workspace</span></span>
+      </a>
+      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+        <button type="button" class="nav-link active" data-section="dashboard"><i data-icon="dashboard"></i><span>Dashboard</span></button>
+        <button type="button" class="nav-link" data-section="library"><i data-icon="file"></i><span>Document Library</span><span class="nav-badge" id="navFileCount">0</span></button>
+        <button type="button" class="nav-link" data-section="records"><i data-icon="database"></i><span>Data Manager</span><span class="nav-badge" id="navRecordCount">0</span></button>
+        <button type="button" class="nav-link" data-section="activity"><i data-icon="clock"></i><span>Activity History</span></button>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="user-email" id="bucketInfo" title="Where your files are stored">S3: …</span>
+      </div>
+    </aside>
+    <div class="scrim" id="navScrim"></div>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar"><i data-icon="menu"></i></button>
+        <div class="search-box global-search">
+          <i data-icon="search"></i>
+          <input type="search" id="globalSearch" placeholder="Search documents, extracted records and data records…" aria-label="Search everything" autocomplete="off" />
+          <div class="search-results" id="searchResults" hidden></div>
+        </div>
+        <button type="button" class="sync-pill sync-syncing" id="syncPill" title="Local browser storage status"><span class="status-dot"></span><span id="syncText">Loading…</span></button>
+      </header>
+
+      <main class="main-content">
+        <!-- 1. DASHBOARD -->
+        <section id="section-dashboard" class="app-section active" aria-labelledby="welcome-heading">
+          <div class="welcome-banner card">
+            <div class="welcome-copy">
+              <span class="pill-badge"><i data-icon="cloud"></i>Standalone • local browser storage</span>
+              <h1 id="welcome-heading">Welcome to FileNest</h1>
+              <p class="welcome-subtitle">Upload documents, let FileNest read them and count the records inside, and keep your files and details securely in this browser.</p>
+              <div class="quick-actions">
+                <button type="button" class="btn btn-primary" id="quickUploadBtn"><i data-icon="upload"></i>Upload Document</button>
+                <button type="button" class="btn btn-outline" id="quickAddRecordBtn"><i data-icon="plus"></i>Add Data Record</button>
+                <button type="button" class="btn btn-ghost" data-jump="library">Browse Library</button>
+                <button type="button" class="btn btn-ghost" data-jump="activity">View Activity</button>
+              </div>
+            </div>
+            <div class="storage-widget" aria-label="Cloud storage overview">
+              <div class="storage-widget-header">
+                <div>
+                  <span class="storage-label">S3 Storage Overview</span>
+                  <div class="storage-value-row"><strong id="heroStorageUsed">0 B</strong><span class="storage-cap" id="storageCap">of 1 GB</span></div>
+                </div>
+                <div class="storage-ring" id="storageRing" style="--ring-percent: 0"><span id="storagePercentText">0%</span></div>
+              </div>
+              <div class="storage-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="storageProgressBar">
+                <div class="storage-bar-segment seg-docs" id="segDocs" style="width: 0%"></div>
+                <div class="storage-bar-segment seg-images" id="segImages" style="width: 0%"></div>
+                <div class="storage-bar-segment seg-data" id="segData" style="width: 0%"></div>
+              </div>
+              <ul class="storage-legend">
+                <li><span class="legend-dot dot-docs"></span><span class="legend-name">PDF &amp; DOCX</span><span class="legend-size" id="sizeDocs">0 B</span></li>
+                <li><span class="legend-dot dot-images"></span><span class="legend-name">JPG &amp; PNG</span><span class="legend-size" id="sizeImages">0 B</span></li>
+                <li><span class="legend-dot dot-data"></span><span class="legend-name">TXT &amp; CSV</span><span class="legend-size" id="sizeData">0 B</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card card"><div class="stat-icon"><i data-icon="file"></i></div><div class="stat-body"><span class="stat-title">Total Uploaded Files</span><strong class="stat-number" id="statTotalFiles">0</strong><span class="stat-meta" id="statFilesMeta">No files yet</span></div></article>
+            <article class="stat-card card"><div class="stat-icon"><i data-icon="list"></i></div><div class="stat-body"><span class="stat-title">Total Detected Records</span><strong class="stat-number" id="statTotalRecords">0</strong><span class="stat-meta" id="statRecordsMeta">No records detected yet</span></div></article>
+            <article class="stat-card card"><div class="stat-icon"><i data-icon="database"></i></div><div class="stat-body"><span class="stat-title">Total Documents</span><strong class="stat-number" id="statDocs">0</strong><span class="stat-meta">PDF, DOCX, TXT, CSV</span></div></article>
+            <article class="stat-card card"><div class="stat-icon"><i data-icon="image"></i></div><div class="stat-body"><span class="stat-title">Total Images</span><strong class="stat-number" id="statImages">0</strong><span class="stat-meta">JPG, PNG</span></div></article>
+            <article class="stat-card card"><div class="stat-icon"><i data-icon="disk"></i></div><div class="stat-body"><span class="stat-title">Total Storage Used</span><strong class="stat-number" id="statStorageUsed">0 B</strong><span class="stat-meta" id="statStorageMeta">0% of quota</span></div></article>
+            <article class="stat-card card"><div class="stat-icon" id="cloudIcon"><i data-icon="cloud"></i></div><div class="stat-body"><span class="stat-title">S3 Storage Status</span><strong class="stat-number stat-text" id="statCloud">Connecting…</strong><span class="stat-meta" id="statCloudMeta"></span></div></article>
+          </div>
+
+          <div class="dashboard-split">
+            <section class="card panel" aria-labelledby="recent-files-heading">
+              <div class="panel-header"><div><h2 id="recent-files-heading">Recent Uploads</h2><p class="panel-subtitle">Your latest documents with detected record counts</p></div><button type="button" class="btn btn-ghost btn-sm" data-jump="library">View all</button></div>
+              <div id="dashboardRecentFiles" class="mini-file-list"></div>
+            </section>
+            <section class="card panel" aria-labelledby="recent-activity-heading">
+              <div class="panel-header"><div><h2 id="recent-activity-heading">Recent Activities</h2><p class="panel-subtitle">Latest actions in your workspace</p></div><button type="button" class="btn btn-ghost btn-sm" data-jump="activity">View all</button></div>
+              <div id="dashboardRecentActivity" class="activity-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- 2. DOCUMENT LIBRARY -->
+        <section id="section-library" class="app-section" aria-labelledby="library-heading" hidden>
+          <div class="section-header">
+            <div><h1 id="library-heading">Document Library</h1><p class="section-subtitle">Upload PDF, DOCX, JPG, PNG, TXT and CSV files. Each file is analyzed, stored in the cloud and its records are counted.</p></div>
+            <span class="pill-badge" id="libraryStorageSummary">0 files • 0 B used</span>
+          </div>
+          <div class="card dropzone" id="dropZone" tabindex="0" role="button" aria-label="Drop files here or click to browse">
+            <input type="file" id="fileInput" accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.csv,.xlsx" multiple hidden />
+            <div class="dropzone-icon"><i data-icon="upload"></i></div>
+            <h2>Drag &amp; drop files here</h2>
+            <p class="muted">PDF, DOCX, JPG, PNG, TXT, CSV or XLSX • up to <span id="maxFileLabel">50 MB</span> each</p>
+            <button type="button" class="btn btn-primary" id="browseFilesBtn">Choose Files</button>
+          </div>
+          <div class="upload-queue" id="uploadQueue" aria-live="polite"></div>
+          <div class="toolbar card">
+            <div class="search-box"><i data-icon="search"></i><input type="search" id="fileSearchInput" placeholder="Search documents by name or category…" aria-label="Search documents" /></div>
+            <div class="filter-group">
+              <select id="fileTypeFilter" class="select-input" aria-label="Filter files by type">
+                <option value="ALL">All File Types</option><option value="PDF">PDF</option><option value="DOCX">DOCX</option><option value="JPG">JPG</option><option value="PNG">PNG</option><option value="TXT">TXT</option><option value="CSV">CSV</option><option value="XLSX">Excel</option>
+              </select>
+              <select id="fileCategoryFilter" class="select-input" aria-label="Filter files by category"><option value="ALL">All Categories</option></select>
+            </div>
+          </div>
+          <div id="filesContainer" class="files-grid"></div>
+        </section>
+
+        <!-- 3. DATA MANAGER -->
+        <section id="section-records" class="app-section" aria-labelledby="records-heading" hidden>
+          <div class="section-header">
+            <div><h1 id="records-heading">Data Manager</h1><p class="section-subtitle">Create, edit and organize structured data records saved in your local database.</p></div>
+            <button type="button" class="btn btn-primary" id="openAddRecordBtn"><i data-icon="plus"></i>New Record</button>
+          </div>
+          <div class="toolbar card">
+            <div class="search-box"><i data-icon="search"></i><input type="search" id="recordSearchInput" placeholder="Search by name, email, phone, category, or description…" aria-label="Search data records" /></div>
+            <div class="filter-group">
+              <select id="recordCategoryFilter" class="select-input" aria-label="Filter records by category">
+                <option value="ALL">All Categories</option><option value="Personal">Personal</option><option value="Academic">Academic</option><option value="Work">Work</option><option value="Finance">Finance</option><option value="Client">Client</option><option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="card table-card" id="recordsTableWrapper"></div>
+        </section>
+
+        <!-- 4. ACTIVITY HISTORY -->
+        <section id="section-activity" class="app-section" aria-labelledby="activity-heading" hidden>
+          <div class="section-header">
+            <div><h1 id="activity-heading">Activity History</h1><p class="section-subtitle">Chronological log of uploads, deletions and record updates, stored in your local database.</p></div>
+            <button type="button" class="btn btn-danger-outline" id="clearActivityBtn" hidden>Clear History</button>
+          </div>
+          <div class="card panel"><div id="activityTimeline" class="activity-list activity-list-full"></div></div>
+        </section>
+
+        <!-- 5. FILE DETAILS -->
+        <section id="section-details" class="app-section" aria-label="File details" hidden>
+          <div id="detailsBody"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal-backdrop" id="recordFormModal" hidden role="dialog" aria-modal="true" aria-labelledby="recordModalTitle">
+    <div class="modal card">
+      <div class="modal-header"><h2 id="recordModalTitle">Add Data Record</h2><button type="button" class="icon-btn" data-close-modal="recordFormModal" aria-label="Close modal"><i data-icon="x"></i></button></div>
+      <form id="recordForm" novalidate>
+        <input type="hidden" id="recordId" />
+        <div class="form-grid">
+          <div class="form-field"><label for="recordFullName">Full Name <span class="required">*</span></label><input type="text" id="recordFullName" required placeholder="e.g., Aarav Sharma" maxlength="100" /></div>
+          <div class="form-field"><label for="recordEmail">Email <span class="required">*</span></label><input type="email" id="recordEmail" required placeholder="e.g., aarav@example.com" maxlength="120" /></div>
+          <div class="form-field"><label for="recordPhone">Phone Number <span class="required">*</span></label><input type="tel" id="recordPhone" required placeholder="e.g., +91 98765 43210" maxlength="30" /></div>
+          <div class="form-field"><label for="recordCategory">Category <span class="required">*</span></label>
+            <select id="recordCategory" required><option value="Personal">Personal</option><option value="Academic">Academic</option><option value="Work">Work</option><option value="Finance">Finance</option><option value="Client">Client</option><option value="Other">Other</option></select></div>
+          <div class="form-field form-field-full"><label for="recordDescription">Description</label><textarea id="recordDescription" rows="3" placeholder="Add notes, context, or reference details..." maxlength="500"></textarea></div>
+        </div>
+        <p class="form-error" id="recordFormError" role="alert" hidden></p>
+        <div class="modal-actions"><button type="button" class="btn btn-ghost" data-close-modal="recordFormModal">Cancel</button><button type="submit" class="btn btn-primary" id="saveRecordBtn">Save Record</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="recordViewModal" hidden role="dialog" aria-modal="true" aria-labelledby="viewRecordTitle">
+    <div class="modal card">
+      <div class="modal-header"><h2 id="viewRecordTitle">Record Details</h2><button type="button" class="icon-btn" data-close-modal="recordViewModal" aria-label="Close modal"><i data-icon="x"></i></button></div>
+      <div id="recordViewBody" class="record-detail-body"></div>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost" data-close-modal="recordViewModal">Close</button><button type="button" class="btn btn-outline" id="viewModalEditBtn">Edit Record</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="filePreviewModal" hidden role="dialog" aria-modal="true" aria-labelledby="previewFileName">
+    <div class="modal modal-lg card">
+      <div class="modal-header">
+        <div class="preview-title-wrap"><h2 id="previewFileName">Document Preview</h2><span id="previewFileMeta" class="preview-meta"></span></div>
+        <button type="button" class="icon-btn" data-close-modal="filePreviewModal" aria-label="Close preview"><i data-icon="x"></i></button>
+      </div>
+      <div id="filePreviewBody" class="preview-body"></div>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost" data-close-modal="filePreviewModal">Close</button><button type="button" class="btn btn-primary" id="previewDownloadBtn">Download File</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal modal-sm card">
+      <h2 id="confirmTitle">Are you sure?</h2>
+      <p class="muted" id="confirmMessage"></p>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost" id="confirmCancel">Cancel</button><button type="button" class="btn btn-danger" id="confirmOk">Delete</button></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+<script type="module">
+// Compatibility: unique ids that work in every browser/context (crypto.randomUUID needs HTTPS).
+const makeId = () => {
+  const c = globalThis.crypto;
+  if (c?.randomUUID) { try { return c.randomUUID(); } catch {} }
+  const b = new Uint8Array(16);
+  if (c?.getRandomValues) c.getRandomValues(b); else for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+};
+globalThis.makeId = makeId;
+// Standalone runtime settings; no server or .env file is required.
+const config = {
+  bucket: "", region: "",
+  enableOcr: true,
+  maxFileBytes: 50 * 1024 * 1024,
+  storageQuotaBytes: 1024 * 1024 * 1024,
+  maxStoredRecords: 5000, // extracted rows saved per file (the detected COUNT is always exact)
+  maxStoredTextChars: 2000000,
+
+  // Record detection rules
+  detection: {
+    txt: { minChars: 2 },
+    doc: { method: "auto", minChars: 3, minListItems: 2 },
+    img: { minChars: 2 },
+  },
+};
+
+// Pure record-detection logic (no DOM, no network) so it can be unit-tested with `npm test`.
+
+const IGNORE_LINE = /^[\s\-_=*#~.|+•]+$/;
+// A line that starts a list item / numbered entry: "1.", "2)", "- ", "• ", "* "
+const LIST_START = /^\s*(?:\d{1,5}[.)\]:]|[-•*▪●‣◦])\s+\S/;
+
+function detectDelimiter(headerLine) {
+  let best = ",", bestCount = 0;
+  for (const d of [",", ";", "\t"]) {
+    let count = 0, inQ = false;
+    for (const ch of headerLine) {
+      if (ch === '"') inQ = !inQ;
+      else if (ch === d && !inQ) count++;
+    }
+    if (count > bestCount) { best = d; bestCount = count; }
+  }
+  return best;
+}
+
+function parseCsv(text, delimiter = ",") {
+  const rows = [];
+  let row = [], cell = "", inQuotes = false;
+  const pushRow = () => {
+    row.push(cell);
+    if (row.some((c) => c.trim() !== "")) rows.push(row);
+    row = []; cell = "";
+  };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (ch === '"') {
+      if (inQuotes && next === '"') { cell += '"'; i++; } else inQuotes = !inQuotes;
+    } else if (ch === delimiter && !inQuotes) {
+      row.push(cell); cell = "";
+    } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+      if (ch === "\r" && next === "\n") i++;
+      pushRow();
+    } else cell += ch;
+  }
+  if (cell !== "" || row.length > 0) pushRow();
+  return rows;
+}
+
+function cleanLines(text, minChars) {
+  return text.replace(/\r\n?/g, "\n").split("\n").map((l) => l.trim())
+    .filter((l) => l.length >= minChars && !IGNORE_LINE.test(l));
+}
+
+function paragraphs(norm, minChars) {
+  return norm.split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, " ").trim())
+    .filter((p) => p.length >= minChars && !IGNORE_LINE.test(p));
+}
+
+const asRecords = (items) => items.map((t) => ({ data: { text: t }, search: t }));
+
+function detectSpreadsheetRows(rows, method = "csv-rows") {
+  const cleaned = (rows || []).map((row) => (row || []).map((v) => String(v ?? "").trim()))
+    .filter((row) => row.some((v) => v !== ""));
+  if (!cleaned.length) return { status: "detected", count: 0, method, records: [], note: "The spreadsheet has no rows." };
+  const header = cleaned[0].map((h, i) => h.replace(/^\uFEFF/, "").trim() || `column_${i + 1}`);
+  const seen = new Set();
+  const keys = header.map((h, i) => {
+    let key = h, n = 2;
+    while (seen.has(key.toLowerCase())) key = `${h}_${n++}`;
+    seen.add(key.toLowerCase());
+    return key;
+  });
+  const records = cleaned.slice(1).map((row) => {
+    const data = {};
+    keys.forEach((key, i) => { data[key] = row[i] ?? ""; });
+    // Include both column names and values in search so Description content is searchable.
+    return { data, search: keys.map((key) => `${key}: ${data[key]}`).join(" | ") };
+  });
+  return { status: "detected", count: records.length, method, records,
+    note: records.length ? null : "Only a header row was found; add at least one data row." };
+}
+
+function detectCsv(text) {
+  const t = text.replace(/^\uFEFF/, "");
+  const firstLine = t.split(/\r?\n/, 1)[0] || "";
+  const delim = detectDelimiter(firstLine);
+  return detectSpreadsheetRows(parseCsv(t, delim), "csv-rows");
+}
+
+function detectXlsxRows(rows) { return detectSpreadsheetRows(rows, "xlsx-sheet-rows"); }
+
+function detectTxt(text, cfg) {
+  const items = cleanLines(text, cfg.minChars);
+  return { status: "detected", count: items.length, method: "non-empty-lines", records: asRecords(items) };
+}
+
+function detectLinesText(text, cfg, method) {
+  const items = cleanLines(text, cfg.minChars);
+  return { status: "detected", count: items.length, method, records: asRecords(items) };
+}
+
+// PDF / DOCX: configurable. method = auto | list-items | paragraphs | lines
+function detectDoc(text, cfg) {
+  const norm = text.replace(/\r\n?/g, "\n");
+  const lines = cleanLines(norm, 1);
+  const markers = lines.filter((l) => LIST_START.test(l)).length;
+  let method = ["list-items", "paragraphs", "lines"].includes(cfg.method) ? cfg.method : "auto";
+  if (method === "auto") {
+    if (markers >= cfg.minListItems) method = "list-items";
+    else if (paragraphs(norm, cfg.minChars).length >= 2) method = "paragraphs";
+    else method = "lines";
+  }
+  let items;
+  if (method === "list-items") {
+    items = [];
+    for (const l of lines) {
+      if (LIST_START.test(l)) items.push(l);
+      else if (items.length) items[items.length - 1] += " " + l; // continuation line
+    }
+  } else if (method === "paragraphs") items = paragraphs(norm, cfg.minChars);
+  else items = cleanLines(norm, cfg.minChars);
+  items = items.filter((i) => i.length >= cfg.minChars);
+  return { status: "detected", count: items.length, method, records: asRecords(items) };
+}
+
+function detectRecords(type, text, detection) {
+  switch (type) {
+    case "CSV": return detectCsv(text);
+    case "XLSX": return detectXlsxRows(text);
+    case "TXT": return detectTxt(text, detection.txt);
+    case "PDF":
+    case "DOCX": return detectDoc(text, detection.doc);
+    case "JPG":
+    case "PNG": return detectLinesText(text, detection.img, "ocr-lines");
+    default: return { status: "unavailable", count: null, method: null, records: [], note: "Unsupported file type." };
+  }
+}
+
+function escapeHtml(text) {
+  return String(text ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function formatBytes(bytes) {
+  if (!bytes || bytes <= 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  const v = bytes / Math.pow(1024, i);
+  return `${v >= 10 || i === 0 ? v.toFixed(0) : v.toFixed(1)} ${units[i]}`;
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Just now";
+  return d.toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+function extOf(name) {
+  const parts = name.split(".");
+  if (parts.length < 2) return "";
+  const ext = parts.pop().trim().toUpperCase();
+  return ext === "JPEG" ? "JPG" : ext;
+}
+
+const isImageType = (t) => t === "JPG" || t === "PNG";
+
+const safeFileName = (name) => name.replace(/[^\w.\-]+/g, "_").replace(/^\.+/, "").slice(-120) || "file";
+
+async function sha256(file) {
+  const buf = await file.arrayBuffer();
+  try {
+    if (globalThis.crypto?.subtle) {
+      const digest = await crypto.subtle.digest("SHA-256", buf);
+      return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch {}
+  // Fallback for non-HTTPS pages where SubtleCrypto is unavailable.
+  const bytes = new Uint8Array(buf);
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < bytes.length; i++) { h1 = Math.imul(h1 ^ bytes[i], 2654435761); h2 = Math.imul(h2 ^ bytes[i], 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return `f${file.size}-${(h2 >>> 0).toString(16)}${(h1 >>> 0).toString(16)}`;
+}
+
+const CATEGORY_RULES = [
+  ["Finance & Invoices", /invoice|receipt|payment|tax|bank|salary|payroll|expense|budget|balance|amount due/gi],
+  ["Resume & CV", /resume|curriculum vitae|\bcv\b|work experience|employment history|skills/gi],
+  ["Legal & Contracts", /contract|agreement|clause|liability|confidential|hereby|terms and conditions/gi],
+  ["Academic", /assignment|thesis|syllabus|lecture|semester|university|course|exam|abstract|student/gi],
+  ["Reports", /report|summary|analysis|quarterly|annual|findings|overview/gi],
+];
+
+// Keyword scoring on the file name (weight 3) and the first part of the extracted text (max 3).
+function detectCategory(name, type, text = "") {
+  const sample = text.slice(0, 4000);
+  let best = null, bestScore = 0;
+  for (const [label, re] of CATEGORY_RULES) {
+    const nameHit = new RegExp(re.source, "i").test(name) ? 3 : 0;
+    const contentHits = Math.min((sample.match(re) || []).length, 3);
+    const score = nameHit + contentHits;
+    if (score > bestScore) { best = label; bestScore = score; }
+  }
+  if (best && bestScore >= 3) return best;
+  if (isImageType(type)) return "Images";
+  if (type === "CSV" || type === "XLSX") return "Data & Spreadsheets";
+  return "General";
+}
+
+const P = {
+  logo: '<path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/><path d="M9 13h6"/><path d="M12 10v6"/>',
+  dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
+  database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  menu: '<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>',
+  cloud: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  alert: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+  list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+  back: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+  disk: '<line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/>',
+  refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+};
+
+function icon(name) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ""}</svg>`;
+}
+
+function hydrateIcons(root = document) {
+  root.querySelectorAll("[data-icon]").forEach((el) => { el.innerHTML = icon(el.dataset.icon); });
+}
+
+const api = (() => {
+// Standalone storage: files and records are kept in this browser using IndexedDB.
+const DB_NAME = "filenest-local", DB_VERSION = 1;
+let dbPromise;
+function db() {
+  if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if (!d.objectStoreNames.contains("files")) d.createObjectStore("files", { keyPath: "id" });
+      if (!d.objectStoreNames.contains("records")) d.createObjectStore("records", { keyPath: "id" });
+      if (!d.objectStoreNames.contains("activities")) d.createObjectStore("activities", { keyPath: "id" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error("Could not open local browser storage."));
+  });
+  return dbPromise;
+}
+async function all(store) {
+  const d = await db();
+  return new Promise((resolve, reject) => { const r=d.transaction(store,"readonly").objectStore(store).getAll(); r.onsuccess=()=>resolve(r.result||[]); r.onerror=()=>reject(r.error); });
+}
+async function put(store, value) {
+  const d = await db();
+  return new Promise((resolve, reject) => { const tx=d.transaction(store,"readwrite"); tx.objectStore(store).put(value); tx.oncomplete=()=>resolve(value); tx.onerror=()=>reject(tx.error); });
+}
+async function remove(store, id) {
+  const d = await db();
+  return new Promise((resolve, reject) => { const tx=d.transaction(store,"readwrite"); tx.objectStore(store).delete(id); tx.oncomplete=()=>resolve(); tx.onerror=()=>reject(tx.error); });
+}
+async function activity(type, title, detail) {
+  await put("activities", { id: makeId(), type, title, detail, created_at: new Date().toISOString() });
+}
+const loadAll = async () => {
+  const [files, records, activities] = await Promise.all([all("files"), all("records"), all("activities")]);
+  return { files: files.map(({ blob, extracted_rows, extracted_text, ...meta }) => meta).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)), records: records.sort((a,b)=>new Date(b.updated_at||b.created_at)-new Date(a.updated_at||a.created_at)), activities: activities.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)), storageError: null };
+};
+const clearActivities = async () => { const d=await db(); return new Promise((resolve,reject)=>{const tx=d.transaction("activities","readwrite");tx.objectStore("activities").clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);}); };
+async function uploadFile(file, payload, onProgress) {
+  const m = { ...payload.meta, size:file.size, type:extOf(file.name), created_at:new Date().toISOString(), storage_path:"Local browser storage", records_stored:payload.records.length };
+  const rows = payload.records.map((r,i)=>({ id:makeId(), file_id:m.id, row_index:r.row_index ?? i+1, data:r.data ?? r }));
+  await put("files", { ...m, blob:file, extracted_rows:rows });
+  onProgress(100);
+  await activity("upload", "Document saved", `${file.name} was saved in this browser.`);
+  return m;
+}
+const deleteFile = async (file) => { await remove("files",file.id); await activity("delete","Document deleted",`${file.name} was removed from this browser.`); return null; };
+const getFileText = async (id) => (await getFile(id))?.extracted_text || "";
+async function getFile(id) {
+  const d=await db();
+  return new Promise((resolve,reject)=>{const r=d.transaction("files","readonly").objectStore("files").get(id);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+}
+const fileUrl = async (file) => URL.createObjectURL((await getFile(file.id)).blob);
+async function downloadBlob(file) { const f=await getFile(file.id); if(!f?.blob) throw new Error("File not found in local browser storage."); return f.blob; }
+const getExtracted = async (fileId, query="", limit=200) => {
+  const f=await getFile(fileId); const q=query.toLowerCase();
+  const rows=(f?.extracted_rows||[]).filter(r=>!q||JSON.stringify(r.data).toLowerCase().includes(q));
+  return { rows:rows.slice(0,limit), total:rows.length };
+};
+const createRecord = async (r) => {
+  const now=new Date().toISOString(), item={id:makeId(),full_name:r.fullName,email:r.email,phone:r.phone,category:r.category,description:r.description,created_at:now,updated_at:now};
+  await put("records",item); await activity("create","Record added",`A record for ${item.full_name} was created.`); return item;
+};
+const updateRecord = async (id,r) => {
+  const d=await db(); const old=await new Promise((resolve,reject)=>{const q=d.transaction("records","readonly").objectStore("records").get(id);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});
+  if(!old) throw new Error("Record not found.");
+  const item={...old,full_name:r.fullName,email:r.email,phone:r.phone,category:r.category,description:r.description,updated_at:new Date().toISOString()};
+  await put("records",item); await activity("update","Record updated",`The record for ${item.full_name} was updated.`); return item;
+};
+const deleteRecord = async (rec) => { await remove("records",rec.id); await activity("delete","Record deleted",`The record for ${rec.full_name} was deleted.`); };
+const search = async (term) => {
+  const q=term.toLowerCase(), files=await all("files"), records=await all("records");
+  const matchingFiles=files.filter(f=>`${f.name} ${f.category}`.toLowerCase().includes(q));
+  const extracted=[];
+  files.forEach(f=>(f.extracted_rows||[]).forEach(x=>{const txt=JSON.stringify(x.data);if(txt.toLowerCase().includes(q))extracted.push({...x,search_text:txt,files:{name:f.name}});}));
+  return {files:matchingFiles,extracted,records:records.filter(r=>`${r.full_name} ${r.email} ${r.phone} ${r.category} ${r.description}`.toLowerCase().includes(q))};
+};
+return { loadAll, clearActivities, uploadFile, deleteFile, getFileText, fileUrl, downloadBlob, getExtracted, createRecord, updateRecord, deleteRecord, search };
+})();;
+
+const loadScript = (src) => new Promise((res, rej) => {
+  if (document.querySelector(`script[src="${src}"]`)) return res();
+  const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("Could not load " + src)); document.head.appendChild(s);
+});
+
+const fail = (note) => ({ status: "failed", count: null, method: null, note, text: "", records: [] });
+
+function itemsToLines(items) {
+  const out = [];
+  let line = "", lastY = null, lastH = 10;
+  for (const it of items) {
+    if (!("str" in it)) continue;
+    const y = it.transform[5], h = it.height || lastH;
+    if (lastY !== null && Math.abs(y - lastY) > h * 0.5) {
+      out.push(line.trim());
+      if (lastY - y > h * 1.9) out.push(""); // larger vertical gap = paragraph break
+      line = "";
+    }
+    line += it.str;
+    lastY = y; lastH = h;
+  }
+  out.push(line.trim());
+  return out.join("\n");
+}
+
+async function pdfToText(file, onStage) {
+  const base = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
+  const pdfjs = await import(base + "pdf.min.mjs");
+  if (!window.__pdfWorkerUrl) { // workers must be same-origin, so load the CDN worker through a blob URL
+    const code = await (await fetch(base + "pdf.worker.min.mjs")).text();
+    window.__pdfWorkerUrl = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+  }
+  pdfjs.GlobalWorkerOptions.workerSrc = window.__pdfWorkerUrl;
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const pages = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    onStage(`Reading PDF page ${p}/${pdf.numPages}…`);
+    const page = await pdf.getPage(p);
+    pages.push(itemsToLines((await page.getTextContent()).items));
+  }
+  await pdf.destroy();
+  return pages.join("\n\n");
+}
+
+async function docxToText(file) {
+  await loadScript("https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js");
+  const mammoth = window.mammoth;
+  const { value } = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+  return value;
+}
+
+async function xlsxToRows(file, onStage) {
+  onStage("Loading Excel reader…");
+  await loadScript("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js");
+  if (!window.XLSX) throw new Error("Excel reader could not be loaded. Check your internet connection and try again.");
+  const workbook = window.XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
+  const firstSheet = workbook.SheetNames[0];
+  if (!firstSheet) return [];
+  onStage(`Reading Excel sheet: ${firstSheet}…`);
+  return window.XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], { header: 1, defval: "", raw: false });
+}
+
+async function imageToText(file, onStage) {
+  await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
+  const { createWorker } = window.Tesseract;
+  const worker = await createWorker("eng", 1, {
+    logger: (m) => { if (m.status === "recognizing text") onStage(`OCR ${Math.round(m.progress * 100)}%…`); },
+  });
+  try { return (await worker.recognize(file)).data.text || ""; } finally { await worker.terminate(); }
+}
+
+/** Reads a file and returns { status, count, method, note, text, records }.
+ *  status: "detected" | "unavailable" | "failed".  count is null unless status is "detected". */
+async function analyzeFile(file, ext, onStage = () => {}) {
+  try {
+    let text = "";
+    let spreadsheetRows = null;
+    if (ext === "CSV" || ext === "TXT") text = await file.text();
+    else if (ext === "XLSX") {
+      spreadsheetRows = await xlsxToRows(file, onStage);
+      text = spreadsheetRows.map((row) => row.join("\t")).join("\n");
+    }
+    else if (ext === "PDF") text = await pdfToText(file, onStage);
+    else if (ext === "DOCX") text = await docxToText(file);
+    else if (ext === "JPG" || ext === "PNG") {
+      if (!config.enableOcr) {
+        return { status: "unavailable", count: null, method: null, text: "", records: [],
+          note: "Automatic record detection is unavailable for images because OCR is not enabled in this build. The image is stored and can be previewed." };
+      }
+      text = await imageToText(file, onStage);
+    } else return fail("Unsupported file type.");
+
+    if ((ext === "PDF" || ext === "DOCX" || ext === "JPG" || ext === "PNG") && !text.trim()) {
+      return { status: "unavailable", count: null, method: null, text: "", records: [],
+        note: ext === "PDF" ? "No selectable text found (possibly a scanned PDF), so records cannot be counted."
+          : "No readable text could be extracted, so records cannot be counted." };
+    }
+    const result = ext === "XLSX" ? detectXlsxRows(spreadsheetRows) : detectRecords(ext, text, config.detection);
+    return { ...result, text: text.slice(0, config.maxStoredTextChars) };
+  } catch (err) {
+    return fail(`Extraction failed: ${err?.message || err}`);
+  }
+}
+
+
+const $ = (id) => document.getElementById(id);
+const ALLOWED = ["PDF", "DOCX", "JPG", "PNG", "TXT", "CSV", "XLSX"];
+
+const state = {
+  files: [], records: [], activities: [],
+  section: "dashboard", detailsFileId: null, detailsQuery: "",
+  sync: "syncing", syncMsg: "", lastSync: null, storageError: null,
+  viewRecordId: null, previewFileId: null, previewUrl: null,
+};
+
+// ---------------------------------------------------------------- helpers
+let busy = 0;
+async function withBusy(fn) {
+  busy++; $("loadingBar").hidden = false;
+  try { return await fn(); } finally { busy--; if (!busy) $("loadingBar").hidden = true; }
+}
+
+function toast(message, isError = false) {
+  const el = document.createElement("div");
+  el.className = `toast${isError ? " toast-error" : ""}`;
+  el.textContent = message;
+  $("toastContainer").appendChild(el);
+  setTimeout(() => el.remove(), isError ? 6000 : 3600);
+}
+
+function openModal(el) { el.hidden = false; document.body.classList.add("modal-open"); }
+function closeModal(el) {
+  el.hidden = true;
+  if (![...document.querySelectorAll(".modal-backdrop")].some((m) => !m.hidden)) document.body.classList.remove("modal-open");
+  if (el.id === "filePreviewModal" && state.previewUrl) { URL.revokeObjectURL(state.previewUrl); state.previewUrl = null; }
+}
+
+function confirmDialog({ title, message, confirmLabel = "Delete" }) {
+  return new Promise((resolve) => {
+    $("confirmTitle").textContent = title; $("confirmMessage").textContent = message; $("confirmOk").textContent = confirmLabel;
+    const done = (v) => { $("confirmOk").onclick = $("confirmCancel").onclick = null; closeModal($("confirmModal")); resolve(v); };
+    $("confirmOk").onclick = () => done(true); $("confirmCancel").onclick = () => done(false);
+    openModal($("confirmModal")); $("confirmCancel").focus();
+  });
+}
+
+const emptyState = (title, message) => `<div class="empty-state"><div class="empty-icon">${icon("alert")}</div><h3>${escapeHtml(title)}</h3><p>${escapeHtml(message)}</p></div>`;
+
+// ---------------------------------------------------------------- sync status
+function setSync(status, msg = "") {
+  state.sync = status; state.syncMsg = msg;
+  if (status === "ok") state.lastSync = new Date();
+  renderSync();
+}
+
+function renderSync() {
+  const labels = { syncing: "Loading…", ok: "Local", error: "Storage error", offline: "Unavailable" };
+  const pill = $("syncPill");
+  pill.className = `sync-pill sync-${state.sync}`;
+  $("syncText").textContent = labels[state.sync];
+  const time = state.lastSync ? state.lastSync.toLocaleTimeString() : "";
+  pill.title = state.sync === "ok" ? `Last synced ${time}` : state.syncMsg || labels[state.sync];
+  const cloud = state.storageError ? "Storage error" : { syncing: "Loading…", ok: "Browser storage", error: "Error", offline: "Unavailable" }[state.sync];
+  $("statCloud").textContent = cloud;
+  $("statCloudMeta").textContent = state.storageError || state.syncMsg || (time ? `Last synced ${time}` : "");
+  $("cloudIcon").className = `stat-icon ${state.storageError || state.sync === "error" || state.sync === "offline" ? "icon-warn" : ""}`;
+}
+
+/** Re-reads everything from the server so every count on screen equals the database contents. */
+async function refresh() {
+  setSync("syncing");
+  try {
+    const data = await api.loadAll();
+    state.files = data.files; state.records = data.records; state.activities = data.activities;
+    state.storageError = data.storageError || null;
+    setSync(state.storageError ? "error" : "ok", state.storageError || "");
+  } catch (err) {
+    setSync(navigator.onLine ? "error" : "offline", err.message);
+    toast(`Could not read browser storage: ${err.message}`, true);
+  }
+  renderAll();
+}
+
+// ---------------------------------------------------------------- navigation
+const SECTIONS = ["dashboard", "library", "records", "activity", "details"];
+
+function route() {
+  const hash = location.hash.replace(/^#/, "");
+  if (hash.startsWith("file/")) { state.detailsFileId = hash.slice(5); show("details"); renderDetails(); return; }
+  show(SECTIONS.includes(hash) && hash !== "details" ? hash : "dashboard");
+}
+
+function show(key) {
+  state.section = key;
+  SECTIONS.forEach((k) => { const el = $(`section-${k}`); el.hidden = k !== key; el.classList.toggle("active", k === key); });
+  const navKey = key === "details" ? "library" : key;
+  document.querySelectorAll(".nav-link").forEach((b) => b.classList.toggle("active", b.dataset.section === navKey));
+  document.body.classList.remove("nav-open"); $("navToggle").setAttribute("aria-expanded", "false");
+  window.scrollTo({ top: 0 });
+}
+
+const go = (key) => { if (location.hash === `#${key}`) route(); else location.hash = key; };
+
+// ---------------------------------------------------------------- rendering
+function renderAll() {
+  renderDashboard(); renderLibrary(); renderRecords(); renderActivity(); renderSync();
+  if (state.section === "details") renderDetails();
+}
+
+function countBadge(f) {
+  if (f.extraction_status === "detected") return `<span class="count-chip">${f.record_count.toLocaleString()} record${f.record_count === 1 ? "" : "s"}</span>`;
+  const label = f.extraction_status === "failed" ? "Extraction failed" : "Count unavailable";
+  return `<span class="count-chip count-chip-warn" title="${escapeHtml(f.extraction_note || "")}">${label}</span>`;
+}
+
+function renderDashboard() {
+  const files = state.files;
+  const detected = files.reduce((s, f) => s + (f.record_count || 0), 0);
+  const undetermined = files.filter((f) => f.extraction_status !== "detected").length;
+  const imgs = files.filter((f) => isImageType(f.type)).length;
+  const bytes = { docs: 0, images: 0, data: 0 };
+  files.forEach((f) => {
+    if (f.type === "PDF" || f.type === "DOCX") bytes.docs += f.size; else if (isImageType(f.type)) bytes.images += f.size; else bytes.data += f.size;
+  });
+  const used = bytes.docs + bytes.images + bytes.data;
+  const pct = Math.min(100, (used / config.storageQuotaBytes) * 100);
+  const seg = (b) => `${Math.min(100, (b / config.storageQuotaBytes) * 100)}%`;
+  const pctText = pct > 0 && pct < 1 ? "<1%" : `${Math.round(pct)}%`;
+
+  $("navFileCount").textContent = files.length; $("navRecordCount").textContent = state.records.length;
+  $("heroStorageUsed").textContent = formatBytes(used); $("storageCap").textContent = `of ${formatBytes(config.storageQuotaBytes)}`;
+  $("storageRing").style.setProperty("--ring-percent", pct); $("storagePercentText").textContent = pctText;
+  $("storageProgressBar").setAttribute("aria-valuenow", Math.round(pct));
+  $("segDocs").style.width = seg(bytes.docs); $("segImages").style.width = seg(bytes.images); $("segData").style.width = seg(bytes.data);
+  $("sizeDocs").textContent = formatBytes(bytes.docs); $("sizeImages").textContent = formatBytes(bytes.images); $("sizeData").textContent = formatBytes(bytes.data);
+
+  $("statTotalFiles").textContent = files.length;
+  $("statFilesMeta").textContent = files.length ? `${files.length === 1 ? "1 file" : `${files.length} files`} stored locally` : "No files yet";
+  $("statTotalRecords").textContent = detected.toLocaleString();
+  $("statRecordsMeta").textContent = files.length
+    ? `${undetermined ? `${undetermined} file${undetermined > 1 ? "s" : ""} without a count • ` : ""}${state.records.length} manual record${state.records.length === 1 ? "" : "s"}`
+    : `${state.records.length} manual record${state.records.length === 1 ? "" : "s"}`;
+  $("statDocs").textContent = files.length - imgs; $("statImages").textContent = imgs;
+  $("statStorageUsed").textContent = formatBytes(used); $("statStorageMeta").textContent = `${pctText} of ${formatBytes(config.storageQuotaBytes)}`;
+  $("libraryStorageSummary").textContent = `${files.length} file${files.length === 1 ? "" : "s"} • ${formatBytes(used)} used`;
+
+  const recent = files.slice(0, 5);
+  $("dashboardRecentFiles").innerHTML = recent.length ? recent.map((f) => `
+    <div class="mini-file">
+      <span class="file-badge badge-${f.type.toLowerCase()}">${escapeHtml(f.type)}</span>
+      <div class="mini-file-info"><button type="button" class="link-btn mini-file-name" data-file-action="details" data-file-id="${f.id}">${escapeHtml(f.name)}</button>
+        <span class="file-meta">${formatBytes(f.size)} • ${escapeHtml(formatDate(f.created_at))}</span></div>
+      ${countBadge(f)}
+    </div>`).join("") : emptyState("No uploads yet", "Upload your first document to see it here.");
+  $("dashboardRecentActivity").innerHTML = state.activities.length ? state.activities.slice(0, 6).map(activityItem).join("") : emptyState("No activity yet", "Your first action will appear here.");
+}
+
+function renderLibrary() {
+  const cats = [...new Set(state.files.map((f) => f.category))].sort();
+  const catSel = $("fileCategoryFilter"), prev = catSel.value;
+  catSel.innerHTML = `<option value="ALL">All Categories</option>${cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}`;
+  catSel.value = cats.includes(prev) ? prev : "ALL";
+
+  const q = $("fileSearchInput").value.trim().toLowerCase(), type = $("fileTypeFilter").value, cat = catSel.value;
+  const list = state.files.filter((f) => (type === "ALL" || f.type === type) && (cat === "ALL" || f.category === cat)
+    && `${f.name} ${f.category}`.toLowerCase().includes(q));
+  const box = $("filesContainer");
+  if (!state.files.length) { box.innerHTML = `<div class="card">${emptyState("Your Document Library is empty", "Drag and drop files above or click “Choose Files” to upload your first document.")}</div>`; return; }
+  if (!list.length) { box.innerHTML = `<div class="card">${emptyState("No matching files", "Try clearing your search or filters.")}</div>`; return; }
+  box.innerHTML = list.map((f) => `
+    <article class="card file-card">
+      <div class="file-card-top">
+        <span class="file-badge badge-${f.type.toLowerCase()}">${escapeHtml(f.type)}</span>
+        <div class="file-info">
+          <h3 class="file-name"><button type="button" class="link-btn" data-file-action="details" data-file-id="${f.id}" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</button></h3>
+          <p class="file-meta">${formatBytes(f.size)} • ${escapeHtml(formatDate(f.created_at))}</p>
+        </div>
+      </div>
+      <div class="file-card-tags"><span class="category-pill">${escapeHtml(f.category)}</span>${countBadge(f)}</div>
+      <div class="file-card-actions">
+        <button type="button" class="btn btn-sm btn-outline" data-file-action="preview" data-file-id="${f.id}">Preview</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-file-action="download" data-file-id="${f.id}">Download</button>
+        <button type="button" class="icon-btn danger" data-file-action="delete" data-file-id="${f.id}" title="Delete file" aria-label="Delete ${escapeHtml(f.name)}">${icon("trash")}</button>
+      </div>
+    </article>`).join("");
+}
+
+function renderRecords() {
+  const q = $("recordSearchInput").value.trim().toLowerCase(), cat = $("recordCategoryFilter").value;
+  const list = state.records.filter((r) => (cat === "ALL" || r.category === cat)
+    && `${r.full_name} ${r.email} ${r.phone} ${r.category} ${r.description}`.toLowerCase().includes(q));
+  const box = $("recordsTableWrapper");
+  if (!state.records.length) { box.innerHTML = emptyState("No data records yet", "Click “New Record” to save contact, academic or project details to your local database."); return; }
+  if (!list.length) { box.innerHTML = emptyState("No matching records found", "Try adjusting your search query or category filter."); return; }
+  const act = (a, id, ic, label, cls = "") => `<button type="button" class="icon-btn ${cls}" data-record-action="${a}" data-record-id="${id}" title="${label}" aria-label="${label}">${icon(ic)}</button>`;
+  box.innerHTML = `<div class="table-scroll"><table class="data-table"><thead><tr><th>Full Name</th><th>Email</th><th>Phone Number</th><th>Category</th><th>Description</th><th>Actions</th></tr></thead><tbody>
+    ${list.map((r) => `<tr><td class="record-name-cell">${escapeHtml(r.full_name)}</td><td>${escapeHtml(r.email)}</td><td>${escapeHtml(r.phone)}</td>
+      <td><span class="category-pill">${escapeHtml(r.category)}</span></td><td class="record-desc-cell" title="${escapeHtml(r.description)}">${escapeHtml(r.description || "—")}</td>
+      <td><div class="row-actions">${act("view", r.id, "eye", "View record")}${act("edit", r.id, "edit", "Edit record")}${act("delete", r.id, "trash", "Delete record", "danger")}</div></td></tr>`).join("")}
+    </tbody></table></div>`;
+}
+
+function activityItem(e) {
+  const ic = { upload: "upload", create: "plus", update: "edit", delete: "trash" }[e.type] || "plus";
+  return `<div class="activity-item"><span class="activity-dot act-${escapeHtml(e.type)}">${icon(ic)}</span>
+    <div class="activity-content"><div class="activity-title">${escapeHtml(e.title)}</div><div class="activity-detail">${escapeHtml(e.detail)}</div></div>
+    <span class="activity-time">${escapeHtml(formatDate(e.created_at))}</span></div>`;
+}
+
+function renderActivity() {
+  $("clearActivityBtn").hidden = !state.activities.length;
+  $("activityTimeline").innerHTML = state.activities.length ? state.activities.map(activityItem).join("")
+    : emptyState("No activity history yet", "Uploads, deletions and record changes will appear here.");
+}
+
+// ---------------------------------------------------------------- file details page
+let detailsToken = 0;
+function renderDetails() {
+  const f = state.files.find((x) => x.id === state.detailsFileId);
+  const el = $("detailsBody");
+  const back = `<button type="button" class="btn btn-ghost btn-sm" data-jump="library">${icon("back")}Back to library</button>`;
+  if (!f) {
+    el.innerHTML = `${back}<div class="card" style="margin-top:1rem">${emptyState(state.sync === "syncing" ? "Loading…" : "File not found", state.sync === "syncing" ? "Loading file details from this browser." : "This file may have been deleted.")}</div>`;
+    return;
+  }
+  const statusText = f.extraction_status === "detected" ? `${f.record_count.toLocaleString()} (method: ${escapeHtml(f.detection_method || "n/a")})`
+    : escapeHtml(f.extraction_note || (f.extraction_status === "failed" ? "Extraction failed" : "Unavailable"));
+  const meta = [["File name", escapeHtml(f.name)], ["File type", f.type], ["File size", formatBytes(f.size)], ["Category", escapeHtml(f.category)],
+    ["Uploaded", escapeHtml(formatDate(f.created_at))], ["Records detected", statusText], ["Storage", "This browser (IndexedDB)"]];
+  el.innerHTML = `${back}
+    <div class="section-header" style="margin-top:1rem"><div><h1 class="break">${escapeHtml(f.name)}</h1><p class="section-subtitle">${countBadge(f)}</p></div>
+      <div class="quick-actions"><button type="button" class="btn btn-outline" data-file-action="preview" data-file-id="${f.id}"><i data-icon="eye"></i>Preview</button>
+      <button type="button" class="btn btn-primary" data-file-action="download" data-file-id="${f.id}"><i data-icon="download"></i>Download Original</button>
+      <button type="button" class="btn btn-outline" data-file-action="download-text" data-file-id="${f.id}"><i data-icon="file-text"></i>Export Extracted .TXT</button>
+      <button type="button" class="btn btn-danger-outline" data-file-action="delete" data-file-id="${f.id}"><i data-icon="trash"></i>Delete</button></div></div>
+    <div class="card panel"><dl class="meta-grid">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div>
+    <div class="card panel fn-analysis" id="fileAnalysisPanel" style="margin-top:1.25rem"><div class="panel-header"><div><h2>Content analysis</h2><p class="panel-subtitle">A quick overview of the readable content extracted from this file.</p></div></div><div id="fileAnalysisContent"><p class="muted">Analysing extracted content…</p></div></div>
+    <div class="card panel" style="margin-top:1.25rem"><div class="panel-header"><div><h2>Extracted records</h2><p class="panel-subtitle" id="detailsRecordsInfo"></p></div>
+      <div class="search-box details-search"><i data-icon="search"></i><input type="search" id="detailsRecordSearch" placeholder="Search inside this file…" value="${escapeHtml(state.detailsQuery)}" aria-label="Search extracted records" /></div></div>
+      <div id="detailsRecords"><p class="muted">Loading records…</p></div></div>`;
+  hydrateIcons(el);
+  loadDetailRecords(f);
+  loadFileAnalysis(f);
+}
+
+function analyseExtractedText(raw, f) {
+  const text = (raw || "").replace(/\r/g, "");
+  const lines = text.split("\n").filter((line) => line.trim());
+  const words = text.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [];
+  const frequencies = new Map();
+  for (const word of words) {
+    const key = word.toLowerCase();
+    if (key.length < 4 || /^(this|that|with|from|have|were|will|your|then|than|into|also|when|what|where|which|their|there|about|been|being|each|file|data)$/i.test(key)) continue;
+    frequencies.set(key, (frequencies.get(key) || 0) + 1);
+  }
+  const keywords = [...frequencies.entries()].sort((a,b) => b[1]-a[1]).slice(0,6);
+  const recordCount = Number.isFinite(f.record_count) ? f.record_count.toLocaleString() : "Not detected";
+  return { chars: text.length, words: words.length, lines: lines.length, recordCount, keywords };
+}
+
+async function loadFileAnalysis(f) {
+  const box = $("fileAnalysisContent");
+  if (!box) return;
+  try {
+    const raw = await api.getFileText(f.id);
+    if (!raw.trim()) {
+      box.innerHTML = `<p class="muted">No readable text is available for analysis. ${escapeHtml(f.extraction_note || "Try a text-based PDF/DOCX/TXT/CSV/XLSX file. Image OCR is not enabled in this build.")}</p>`;
+      return;
+    }
+    const a = analyseExtractedText(raw, f);
+    const chips = a.keywords.length ? a.keywords.map(([word,count]) => `<span class="fn-keyword">${escapeHtml(word)} <b>${count}</b></span>`).join("") : `<span class="muted">No repeated keywords found.</span>`;
+    box.innerHTML = `<div class="fn-analysis-grid"><div><span>Words</span><strong>${a.words.toLocaleString()}</strong></div><div><span>Non-empty lines</span><strong>${a.lines.toLocaleString()}</strong></div><div><span>Characters</span><strong>${a.chars.toLocaleString()}</strong></div><div><span>Detected records</span><strong>${a.recordCount}</strong></div></div><div class="fn-keywords-wrap"><b>Frequent terms</b><div class="fn-keywords">${chips}</div></div><p class="fn-analysis-note">This is an automatic content overview, not a verification of factual accuracy. Spreadsheet extraction currently reads the first worksheet.</p>`;
+  } catch (err) {
+    box.innerHTML = `<p class="muted">Could not analyse this file: ${escapeHtml(err.message)}</p>`;
+  }
+}
+
+async function downloadExtractedText(id) {
+  const f = fileById(id);
+  if (!f) return;
+  try {
+    const text = await withBusy(() => api.getFileText(id));
+    if (!text.trim()) { toast("There is no extracted text to export for this file.", true); return; }
+    const header = `FileNest — Extracted Text\nSource file: ${f.name}\nFile type: ${f.type}\nExtracted: ${new Date().toLocaleString()}\n${"=".repeat(60)}\n\n`;
+    const blob = new Blob(["\uFEFF", header, text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = `${f.name.replace(/\.[^.]+$/, "")}-extracted.txt`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast("Extracted text file downloaded.");
+  } catch (err) { toast(`Text export failed: ${err.message}`, true); }
+}
+
+async function loadDetailRecords(f) {
+  const token = ++detailsToken, box = $("detailsRecords"), info = $("detailsRecordsInfo");
+  if (f.extraction_status !== "detected") { info.textContent = ""; box.innerHTML = emptyState("No extracted records", f.extraction_note || "Records could not be detected for this file."); return; }
+  try {
+    const { rows, total } = await api.getExtracted(f.id, state.detailsQuery, 200);
+    if (token !== detailsToken) return;
+    const stored = f.records_stored;
+    info.textContent = state.detailsQuery ? `${total} match${total === 1 ? "" : "es"} (showing up to 200)`
+      : `${f.record_count.toLocaleString()} detected${stored < f.record_count ? ` • first ${stored.toLocaleString()} saved` : ""} • showing ${Math.min(rows.length, 200)}`;
+    if (!rows.length) { box.innerHTML = emptyState(state.detailsQuery ? "No matching records" : "No records", state.detailsQuery ? "Try a different search term." : "This file contains no records."); return; }
+    const keys = Object.keys(rows[0].data);
+    box.innerHTML = `<div class="table-scroll"><table class="data-table"><thead><tr><th>#</th>${keys.map((k) => `<th>${k === "text" && f.type !== "CSV" ? "Detected record" : escapeHtml(k)}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map((r) => `<tr><td>${r.row_index}</td>${keys.map((k) => `<td class="cell-wrap">${escapeHtml(r.data[k] ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  } catch (err) { if (token === detailsToken) box.innerHTML = emptyState("Could not load records", err.message); }
+}
+
+// ---------------------------------------------------------------- upload pipeline
+function queueItem(name) {
+  const el = document.createElement("div");
+  el.className = "queue-item";
+  el.innerHTML = `<div class="queue-top"><span class="queue-name"></span><span class="queue-stage">Waiting…</span></div><div class="progress"><div class="progress-fill"></div></div>`;
+  el.querySelector(".queue-name").textContent = name;
+  $("uploadQueue").appendChild(el);
+  const stage = el.querySelector(".queue-stage"), fill = el.querySelector(".progress-fill");
+  return {
+    stage: (t) => { stage.textContent = t; },
+    progress: (p) => { fill.style.width = `${p}%`; stage.textContent = `Uploading… ${p}%`; },
+    pct: (p) => { fill.style.width = `${p}%`; },
+    done: (t) => { el.classList.add("queue-done"); fill.style.width = "100%"; stage.textContent = t; setTimeout(() => el.remove(), 4000); },
+    fail: (t) => { el.classList.add("queue-error"); stage.textContent = t; el.title = "Click to dismiss"; el.onclick = () => el.remove(); },
+  };
+}
+
+async function uploadOne(file, ui) {
+  const ext = extOf(file.name);
+  if (!ALLOWED.includes(ext)) throw new Error(`Unsupported file type “.${ext.toLowerCase() || "?"}”. Allowed: PDF, DOCX, JPG, PNG, TXT, CSV, XLSX.`);
+  if (file.size === 0) throw new Error("The file is empty.");
+  if (file.size > config.maxFileBytes) throw new Error(`File is larger than ${formatBytes(config.maxFileBytes)}.`);
+
+  ui.stage("Checking for duplicates…"); ui.pct(5);
+  const hash = await sha256(file);
+  const dup = state.files.find((f) => f.content_hash === hash);
+  if (dup && !(await confirmDialog({ title: "Duplicate file detected", message: `“${file.name}” has identical content to “${dup.name}”, which is already in your library. Upload it anyway?`, confirmLabel: "Upload anyway" }))) {
+    ui.done("Skipped (duplicate)"); return "skipped";
+  }
+
+  ui.stage("Analyzing file…"); ui.pct(15);
+  const result = await analyzeFile(file, ext, ui.stage);
+  const category = detectCategory(file.name, ext, result.text);
+
+  const id = makeId();
+  ui.stage("Uploading…"); ui.pct(0);
+  await api.uploadFile(file, {
+    meta: {
+      id, name: file.name, content_hash: hash, category, extraction_status: result.status,
+      record_count: result.status === "detected" ? result.count : null,
+      extraction_note: result.note || null, detection_method: result.method || null, extracted_text: result.text || null,
+    },
+    records: result.records.slice(0, config.maxStoredRecords),
+  }, ui.progress);
+  ui.done(result.status === "detected" ? `Saved • ${result.count.toLocaleString()} records detected` : "Saved • record count unavailable");
+  return "uploaded";
+}
+
+async function handleIncomingFiles(fileList) {
+  const files = [...fileList];
+  if (!files.length) return;
+  go("library");
+  let ok = 0;
+  setSync("syncing", "Uploading…");
+  for (const file of files) {
+    const ui = queueItem(file.name);
+    try { if ((await uploadOne(file, ui)) === "uploaded") ok++; }
+    catch (err) { ui.fail(`Failed: ${err.message}`); toast(`“${file.name}” failed: ${err.message}`, true); }
+  }
+  $("fileInput").value = "";
+  await refresh();
+  if (ok) toast(ok === 1 ? "Document saved locally." : `${ok} documents saved locally.`);
+}
+
+// ---------------------------------------------------------------- file actions
+const fileById = (id) => state.files.find((f) => f.id === id);
+
+async function previewFile(id) {
+  const f = fileById(id); if (!f) return;
+  state.previewFileId = id;
+  $("previewFileName").textContent = f.name;
+  $("previewFileMeta").textContent = `${f.type} • ${formatBytes(f.size)} • Uploaded ${formatDate(f.created_at)}${f.extraction_status === "detected" ? ` • ${f.record_count.toLocaleString()} records` : ""}`;
+  const body = $("filePreviewBody");
+  body.innerHTML = `<p class="muted center">Loading preview…</p>`;
+  if (state.previewUrl) { URL.revokeObjectURL(state.previewUrl); state.previewUrl = null; }
+  openModal($("filePreviewModal"));
+  try {
+    if (isImageType(f.type)) body.innerHTML = `<img class="preview-image" src="${await api.fileUrl(f)}" alt="${escapeHtml(f.name)}" />`;
+    else if (f.type === "PDF") {
+      const blob = await api.downloadBlob(f);
+      state.previewUrl = URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
+      body.innerHTML = `<iframe class="preview-pdf" src="${state.previewUrl}" title="${escapeHtml(f.name)}"></iframe>`;
+    } else if (f.type === "TXT") {
+      body.innerHTML = `<pre class="preview-text">${escapeHtml((await (await api.downloadBlob(f)).text()) || "(Empty text file)")}</pre>`;
+    } else if (f.type === "CSV" || f.type === "XLSX") {
+      const downloaded = await api.downloadBlob(f);
+      let rows;
+      if (f.type === "XLSX") {
+        await loadScript("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js");
+        const wb = window.XLSX.read(await downloaded.arrayBuffer(), { type: "array" });
+        rows = wb.SheetNames.length ? window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", raw: false }).slice(0, 151) : [];
+      } else {
+        const text = (await downloaded.text()).replace(/^\uFEFF/, "");
+        rows = parseCsv(text, detectDelimiter(text.split(/\r?\n/, 1)[0] || "")).slice(0, 151);
+      }
+      if (!rows.length) body.innerHTML = emptyState("Empty spreadsheet", "This spreadsheet contains no rows.");
+      else {
+        const [head, ...rest] = rows;
+        body.innerHTML = `<div class="table-scroll"><table class="data-table"><thead><tr>${head.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead><tbody>${rest.map((r) => `<tr>${head.map((_, i) => `<td>${escapeHtml(r[i] ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${rest.length >= 150 ? `<p class="muted center">Showing the first 150 rows.</p>` : ""}`;
+      }
+    } else {
+      const text = await api.getFileText(id);
+      body.innerHTML = `<p class="muted">Word documents can’t be rendered inline. Extracted text is shown below; use “Download File” for the original.</p><pre class="preview-text">${escapeHtml(text || "(No text could be extracted)")}</pre>`;
+    }
+  } catch (err) { body.innerHTML = emptyState("Preview failed", err.message); }
+}
+
+async function downloadFile(id) {
+  const f = fileById(id); if (!f) return;
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await withBusy(() => api.downloadBlob(f))); a.download = f.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } catch (err) { toast(`Download failed: ${err.message}`, true); }
+}
+
+async function deleteFile(id) {
+  const f = fileById(id); if (!f) return;
+  const ok = await confirmDialog({ title: "Delete this file?", message: `“${f.name}” and its ${f.record_count ?? 0} extracted records will be permanently removed from this browser.` });
+  if (!ok) return;
+  try {
+    const warning = await withBusy(() => api.deleteFile(f));
+    if (state.section === "details") go("library");
+    if ($("filePreviewModal").hidden === false && state.previewFileId === id) closeModal($("filePreviewModal"));
+    toast(warning ? `Deleted “${f.name}”, but the stored object could not be removed: ${warning}` : `Deleted “${f.name}”.`, !!warning);
+  } catch (err) { toast(`Could not delete “${f.name}”: ${err.message}`, true); }
+  await refresh();
+}
+
+// ---------------------------------------------------------------- manual records
+function openRecordModal(rec = null) {
+  $("recordFormError").hidden = true;
+  $("recordModalTitle").textContent = rec ? "Edit Data Record" : "Add Data Record";
+  $("saveRecordBtn").textContent = rec ? "Update Record" : "Save Record";
+  if (rec) {
+    $("recordId").value = rec.id; $("recordFullName").value = rec.full_name; $("recordEmail").value = rec.email;
+    $("recordPhone").value = rec.phone; $("recordCategory").value = rec.category; $("recordDescription").value = rec.description;
+  } else { $("recordForm").reset(); $("recordId").value = ""; }
+  openModal($("recordFormModal")); $("recordFullName").focus();
+}
+
+function viewRecord(id) {
+  const r = state.records.find((x) => x.id === id); if (!r) return;
+  state.viewRecordId = id;
+  const row = (l, v) => `<div class="detail-row"><span class="detail-label">${l}</span><div class="detail-value">${v}</div></div>`;
+  $("recordViewBody").innerHTML = row("Full Name", escapeHtml(r.full_name)) + row("Email Address", escapeHtml(r.email)) + row("Phone Number", escapeHtml(r.phone))
+    + row("Category", `<span class="category-pill">${escapeHtml(r.category)}</span>`) + row("Description", escapeHtml(r.description || "No description provided."))
+    + row("Last Updated", escapeHtml(formatDate(r.updated_at || r.created_at)));
+  openModal($("recordViewModal"));
+}
+
+async function deleteRecord(id) {
+  const r = state.records.find((x) => x.id === id); if (!r) return;
+  if (!(await confirmDialog({ title: "Delete this record?", message: `The record for “${r.full_name}” will be permanently deleted.` }))) return;
+  try { await withBusy(() => api.deleteRecord(r)); toast(`Deleted record for “${r.full_name}”.`); }
+  catch (err) { toast(`Could not delete record: ${err.message}`, true); }
+  await refresh();
+}
+
+async function submitRecord(e) {
+  e.preventDefault();
+  const err = $("recordFormError"), id = $("recordId").value.trim();
+  const rec = { fullName: $("recordFullName").value.trim(), email: $("recordEmail").value.trim(), phone: $("recordPhone").value.trim(),
+    category: $("recordCategory").value, description: $("recordDescription").value.trim() };
+  const fail = (m) => { err.textContent = m; err.hidden = false; };
+  if (!rec.fullName || !rec.email || !rec.phone) return fail("Please fill in Full Name, Email, and Phone Number.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rec.email)) return fail("Please enter a valid email address.");
+  const btn = $("saveRecordBtn"); btn.disabled = true;
+  try {
+    await withBusy(() => (id ? api.updateRecord(id, rec) : api.createRecord(rec)));
+    closeModal($("recordFormModal")); toast(id ? `Updated record for “${rec.fullName}”.` : `Saved record for “${rec.fullName}”.`);
+    await refresh();
+  } catch (ex) { fail(`Could not save: ${ex.message}`); } finally { btn.disabled = false; }
+}
+
+// ---------------------------------------------------------------- global search
+let searchTimer = 0;
+async function runSearch() {
+  const term = $("globalSearch").value.trim(), box = $("searchResults");
+  if (term.length < 2) { box.hidden = true; return; }
+  box.hidden = false; box.innerHTML = `<p class="muted pad">Searching…</p>`;
+  try {
+    const r = await api.search(term);
+    if ($("globalSearch").value.trim() !== term) return;
+    const group = (t, items) => items.length ? `<div class="sr-group"><div class="sr-title">${t}</div>${items.join("")}</div>` : "";
+    const html = group("Documents", r.files.map((f) => `<button type="button" class="sr-item" data-file-action="details" data-file-id="${f.id}"><b>${escapeHtml(f.name)}</b><span>${escapeHtml(f.category)}</span></button>`))
+      + group("Extracted records", r.extracted.map((x) => `<button type="button" class="sr-item" data-file-action="details" data-file-id="${x.file_id}" data-query="${escapeHtml(term)}"><b>${escapeHtml(x.search_text.slice(0, 80))}</b><span>${escapeHtml(x.files?.name || "")} • #${x.row_index}</span></button>`))
+      + group("Data records", r.records.map((x) => `<button type="button" class="sr-item" data-record-action="view" data-record-id="${x.id}"><b>${escapeHtml(x.full_name)}</b><span>${escapeHtml(x.email)}</span></button>`));
+    box.innerHTML = html || `<p class="muted pad">No results for “${escapeHtml(term)}”.</p>`;
+  } catch (err) { box.innerHTML = `<p class="muted pad">Search failed: ${escapeHtml(err.message)}</p>`; }
+}
+
+// ---------------------------------------------------------------- events
+function bindEvents() {
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    const nav = t.closest("[data-section]"); if (nav) return go(nav.dataset.section);
+    const jump = t.closest("[data-jump]"); if (jump) return go(jump.dataset.jump);
+    const close = t.closest("[data-close-modal]"); if (close) return closeModal($(close.dataset.closeModal));
+    if (t.classList?.contains("modal-backdrop") && t.id !== "confirmModal") return closeModal(t);
+    const fa = t.closest("[data-file-action]");
+    if (fa) {
+      const { fileAction: a, fileId: id } = fa.dataset;
+      if (fa.closest("#searchResults")) { $("searchResults").hidden = true; state.detailsQuery = fa.dataset.query || ""; } else if (a === "details") state.detailsQuery = "";
+      if (a === "details") { location.hash = `file/${id}`; return; }
+      if (a === "preview") return previewFile(id);
+      if (a === "download") return downloadFile(id);
+      if (a === "download-text") return downloadExtractedText(id);
+      if (a === "delete") return deleteFile(id);
+    }
+    const ra = t.closest("[data-record-action]");
+    if (ra) {
+      const { recordAction: a, recordId: id } = ra.dataset;
+      if (ra.closest("#searchResults")) $("searchResults").hidden = true;
+      if (a === "view") return viewRecord(id);
+      if (a === "edit") return openRecordModal(state.records.find((r) => r.id === id));
+      if (a === "delete") return deleteRecord(id);
+    }
+    if (!t.closest(".global-search")) $("searchResults").hidden = true;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    [...document.querySelectorAll(".modal-backdrop")].filter((m) => !m.hidden).forEach((m) => (m.id === "confirmModal" ? $("confirmCancel").click() : closeModal(m)));
+    $("searchResults").hidden = true;
+  });
+  document.addEventListener("input", (e) => {
+    if (e.target.id === "detailsRecordSearch") {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { state.detailsQuery = e.target.value.trim(); const f = fileById(state.detailsFileId); if (f) loadDetailRecords(f); }, 300);
+    }
+  });
+
+  $("navToggle").addEventListener("click", () => { const o = document.body.classList.toggle("nav-open"); $("navToggle").setAttribute("aria-expanded", String(o)); });
+  $("navScrim").addEventListener("click", () => document.body.classList.remove("nav-open"));
+  $("syncPill").addEventListener("click", () => refresh());
+
+  $("quickUploadBtn").addEventListener("click", () => { go("library"); $("fileInput").click(); });
+  $("quickAddRecordBtn").addEventListener("click", () => openRecordModal());
+  $("openAddRecordBtn").addEventListener("click", () => openRecordModal());
+  $("recordForm").addEventListener("submit", submitRecord);
+  $("viewModalEditBtn").addEventListener("click", () => { const r = state.records.find((x) => x.id === state.viewRecordId); closeModal($("recordViewModal")); if (r) openRecordModal(r); });
+  $("previewDownloadBtn").addEventListener("click", () => state.previewFileId && downloadFile(state.previewFileId));
+
+  const dz = $("dropZone");
+  $("browseFilesBtn").addEventListener("click", (e) => { e.stopPropagation(); $("fileInput").click(); });
+  dz.addEventListener("click", () => $("fileInput").click());
+  dz.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("fileInput").click(); } });
+  $("fileInput").addEventListener("change", (e) => handleIncomingFiles(e.target.files));
+  ["dragenter", "dragover"].forEach((n) => dz.addEventListener(n, (e) => { e.preventDefault(); dz.classList.add("drag-over"); }));
+  ["dragleave", "drop"].forEach((n) => dz.addEventListener(n, (e) => { e.preventDefault(); dz.classList.remove("drag-over"); }));
+  dz.addEventListener("drop", (e) => handleIncomingFiles(e.dataTransfer.files));
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => e.preventDefault());
+
+  ["fileSearchInput", "fileTypeFilter", "fileCategoryFilter"].forEach((id) => $(id).addEventListener("input", renderLibrary));
+  ["recordSearchInput", "recordCategoryFilter"].forEach((id) => $(id).addEventListener("input", renderRecords));
+  $("clearActivityBtn").addEventListener("click", async () => {
+    if (!(await confirmDialog({ title: "Clear activity history?", message: "All activity entries will be permanently deleted.", confirmLabel: "Clear" }))) return;
+    try { await withBusy(api.clearActivities); toast("Activity history cleared."); } catch (err) { toast(err.message, true); }
+    await refresh();
+  });
+  $("globalSearch").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 300); });
+  window.addEventListener("hashchange", route);
+  window.addEventListener("offline", () => setSync("offline", "You are offline."));
+  window.addEventListener("online", () => refresh());
+}
+
+// ---------------------------------------------------------------- boot
+hydrateIcons();
+// Standalone mode: no backend configuration or API request is required.
+config.bucket = "";
+config.region = "";
+$("bucketInfo").textContent = "Standalone • stored in this browser";
+$("maxFileLabel").textContent = formatBytes(config.maxFileBytes);
+bindEvents();
+window.addEventListener("unhandledrejection", (e) => { toast(`Unexpected error: ${e.reason?.message || e.reason}`, true); e.preventDefault(); });
+window.addEventListener("error", (e) => { if (e.message) toast(`Unexpected error: ${e.message}`, true); });
+try { navigator.storage?.persist?.(); } catch {}
+$("app").hidden = false;
+route();
+await withBusy(refresh);
+route();
+
+</script>
+</body>
+</html>
